@@ -1,0 +1,27 @@
+#!/bin/sh
+# Rejects commit messages with AI attribution or a non-Conventional-Commits subject.
+msg_file="$1"
+body=$(grep -v '^#' "$msg_file")
+banned='co-authored-by|generated with|anthropic|🤖'
+
+if printf '%s\n' "$body" | grep -qiE "$banned"; then
+  echo "commit-msg: AI attribution or a co-author trailer is not allowed:" >&2
+  printf '%s\n' "$body" | grep -niE "$banned" >&2
+  exit 1
+fi
+
+subject=$(printf '%s\n' "$body" | sed -n '1p')
+case "$subject" in
+  Merge\ *|Revert\ *) exit 0 ;;
+esac
+
+if ! printf '%s' "$subject" | grep -qE '^(feat|fix|refactor|test|docs|chore|perf|ci|build|style)(\([a-z0-9-]+\))?!?: .+'; then
+  echo "commit-msg: subject must look like '<type>(<scope>): <description>'." >&2
+  echo "  got: $subject" >&2
+  exit 1
+fi
+
+if [ "$(printf '%s' "$subject" | wc -m)" -gt 72 ]; then
+  echo "commit-msg: subject must be 72 characters or fewer." >&2
+  exit 1
+fi

@@ -1,0 +1,57 @@
+{
+  "name": "iphone-relay-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI coding agents build, install, launch, screenshot and read logs on a physical iPhone, with a multi-agent device queue.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "iphone",
+    "ios",
+    "xcodebuild",
+    "devicectl",
+    "claude-code",
+    "cursor",
+    "ai-agents"
+  ],
+  "license": "MIT",
+  "author": "Eren Emre Arık",
+  "homepage": "https://github.com/erenemrearik/iphone-relay-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erenemrearik/iphone-relay-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/erenemrearik/iphone-relay-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "iphone-relay-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2"
+  }
+}
