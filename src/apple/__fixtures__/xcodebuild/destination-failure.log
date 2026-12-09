@@ -1,0 +1,42 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project SampleApp.xcodeproj -scheme SampleApp -configuration Debug -destination id=00008110-000A11112222801E -derivedDataPath /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d build
+
+2026-12-09 16:12:02.316 xcodebuild[891:1] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-09 16:13:02.654 xcodebuild[891:1] Writing error result bundle to /var/folders/xx/T/ResultBundle_2026-09-12_16-13-0002.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ id:AAAAAAAA-0000-4000-8000-000000000000 }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Destinations compatible with the "SampleApp" scheme:
+		{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:AAAAAAAA-0000-4000-8000-000000000000, name:My Mac }
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+		{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:Simulator iPad }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:Simulator iPhone }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad Air 11-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad Air 11-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad Air 13-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad Air 13-inch (M4) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad Pro 11-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad Pro 11-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad Pro 13-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad Pro 13-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPad mini (A17 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPad mini (A20 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPhone 17 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPhone 17 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPhone 17e }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone 17e }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone 18 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone 18 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:26.5, name:iPhone Air }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone Air }
+		{ platform:iOS Simulator, arch:arm64, id:AAAAAAAA-0000-4000-8000-000000000000, OS:27.2, name:iPhone Duo }
+
+	Destinations incompatible with the "SampleApp" scheme:
+		{ platform:macOS, arch:arm64e, id:AAAAAAAA-0000-4000-8000-000000000000, name:My Mac, error:My Mac’s macOS platform doesn’t match SampleApp.app’s supported platforms. You can change SampleApp.app’s Base SDK or Supported Platforms to support My Mac. }

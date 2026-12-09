@@ -1,0 +1,17 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme Pkg -destination generic/platform=iOS -derivedDataPath /Users/dev/.iphone-relay/DerivedData/Pkg-1a2b3c4d build
+
+Resolve Package Graph
+
+Fetching from https://example.invalid/missing/MissingKit.git
+
+Fetching from https://example.invalid/missing/MissingKit.git
+
+Git command 'git -C /Users/dev/Library/Caches/org.swift.swiftpm/repositories/MissingKit-674e6a34 config --get remote.origin.url' failed: fatal: cannot change to '/Users/dev/Library/Caches/org.swift.swiftpm/repositories/MissingKit-674e6a34': No such file or directory
+Resolved source packages:
+  Pkg: (null)
+
+2026-12-09 16:15:21.441 xcodebuild[1:1] Writing error result bundle to /var/folders/xx/T/ResultBundle_2026-09-12_16-15-0021.xcresult
+xcodebuild: error: Could not resolve package dependencies:
+  Git command 'git -C /Users/dev/Library/Caches/org.swift.swiftpm/repositories/MissingKit-674e6a34 config --get remote.origin.url' failed: fatal: cannot change to '/Users/dev/Library/Caches/org.swift.swiftpm/repositories/MissingKit-674e6a34': No such file or directory
+

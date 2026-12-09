@@ -1,0 +1,381 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project SampleApp.xcodeproj -configuration Debug -derivedDataPath /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d -scheme SampleApp -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+2026-12-09 16:01:35.716 xcodebuild[881:1] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-09 16:01:35.729 xcodebuild[881:1] [MT] IDESchemeActionsInvocationRecord: Device <DVTiPhonePlaceholder: 0x77c424e440 (Any iOS Device | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'SampleApp' in project 'SampleApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 867634a968773d22126fca21cd9eeb1d
+Build description path: /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/XCBuildData/867634a968773d22126fca21cd9eeb1d.xcbuilddata
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/CompilationCache.noindex
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/CompilationCache.noindex
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphoneos
+
+CreateBuildDirectory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    builtin-create-build-directory /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp-6d393593da053b986aa073ab78f8fa5f-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/dev/SampleApp/SampleApp.xcodeproj
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp-6d393593da053b986aa073ab78f8fa5f-VFS-iphoneos/all-product-headers.yaml
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.DependencyMetadataFileList (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.DependencyStaticMetadataFileList (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/empty-SampleApp.plist (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/empty-SampleApp.plist
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-non-framework-target-headers.hmap (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-DebugDylibPath-normal-arm64.txt (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-DebugDylibInstallName-normal-arm64.txt (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftFileList (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftFileList
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftConstValuesFileList (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.LinkFileList (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.LinkFileList
+
+WriteAuxiliaryFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-OutputFileMap.json (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    write-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-OutputFileMap.json
+
+MkDir /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    /bin/mkdir -p /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app
+
+Ld /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app/__preview.dylib normal (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0 -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -Os -Xlinker -no_warn_duplicate_libraries -L/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -F/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -install_name @rpath/SampleApp.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -dependency_info -Xlinker /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_dependency_info.dat -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app/__preview.dylib
+
+ProcessInfoPlistFile /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app/Info.plist /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/empty-SampleApp.plist (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-infoPlistUtility /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/empty-SampleApp.plist -producttype com.apple.product-type.application -genpkginfo /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.app/Info.plist
+
+SwiftDriver SampleApp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SampleApp -Onone @/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftFileList -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -target arm64-apple-ios18.0 -g -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Index.noindex/DataStore -swift-version 6 -I /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -F /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache -output-file-map /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex -sdk-module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/include -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources-normal/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-Swift.h -working-directory /Users/dev/SampleApp -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/SwiftShims-AMN4Y44XT6E29LXAUKIQXQHOB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_AvailabilityInternal-26I7SQ559G2XWME85Y1UQ1D5R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-4O7TXF24GX8AMA7HYA9HE1933.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/ptrauth-AT618QET71OBLDNYDVXZJW97U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_float-92D0RDTRD14ET5WKFIONTLUPF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_stdarg-9XP0SRNNGDW51NQA2IDKN74WA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/DeveloperToolsSupport-4K92UOXG1Q8R31E7CEGDT4LWM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_stddef-1SHYX4U9ONNHAKUNM916QI0N0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_stdbool-9FUJC3KRKHVS7ZKYYOHWJXICF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/ptrcheck-8YG92P91Y4NC7G74WJZEDRIAP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_DarwinFoundation1-BTQI4W9MYP2Z70LTVV1GB02PS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_DarwinFoundation2-757DZ9OD04Z0WUQX9WZXL44KV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_limits-5P5IZGMWA4H2I97ZAC6MWDW0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/sys_types-6WGFS97ORW3RCWSSY61LL5AFF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_tgmath-26GRWQSIMO0MJQYEQJH05F3TT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/string_h-70IQ4EAEDFBPUZC84BMJIUCG2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_stdint-5Z8EAE3RNN2PLPDBEPCZDZGOR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_stdatomic-2D2P6W445EMRS86FVFRN4FBBW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_DarwinFoundation3-9CZAKNEBH7BY92OHGBR631UJR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_intrinsics-D9CXTUZGXICSQXMDC23CJKLHU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_Builtin_inttypes-69OIBM9WK00GM9YDQ2NQ4964R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Darwin-CNS6Y7U4QJHRBJATMPTCHYNYX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/simd-5HEOTP1FBJY7BISPM1OT6BXKL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/MachO-C6Z426GKYCOL5XRY8B4R7MNTU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/ObjectiveC-5PMZROBAPFAYMMYIY6CMQRLB7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/os_object-26QICTVVU6YPH41GN41TJ0CEV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/os_workgroup-CKN2FRZP55M3O91R2TVFBOEO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Spatial-73LGDZTMGAVZ9L8D5J36ZILJY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Dispatch-E2EPPF1LLXBMTG7WDJWWT7ZVV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/XPC-3CVP6E2KLSE2FGKTCUGTUCN12.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreFoundation-3BP5SWZVN9CENAE0W6FNQCJ0R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/os-BJ1CZ5MBLENQHXRSLJCY4WW4E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Security-5M9LYTK2UBUC9JT4MKCEZFAW1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreGraphics-45FM95ZJIT7ZYUJR52CIO1B6Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreAudioTypes-1P383LGKHJRT5F4WNOIU5EIWP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CFNetwork-DRJ6ASZLXL6EF6UEC7RKU938E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreAudio-EFAI43VRZH74LVU2G38Z0W4RW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Foundation-V7NJY805AFVKTEL3P3Z4IT2Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/ImageIO-CKVXARNSHAQ0SE0VIVDBY8XCZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreText-BDSQIZ9NWMKRYOUSDF7BLBESR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreData-AM41PZF41LTTJMQ950YQT1WCK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/FileProvider-C8I1TD21052UOKGAKW9JFIHKJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-7OTV57LUREQ92XCWG4PWX1PDY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/OSLog-7KICGHHF5QI3975GOOSADJVUE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/UIUtilities-1P7OZYDQPDHMZ5N4VUOY8T4M4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Accessibility-8Y3MBHQHJTSBVN9WXOLUMQ72Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Symbols-DTUZEMF2NJSWUK9LG8PROJSJ9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/IOSurface-9SUY5RS5AAR76PE52LBM0NNZW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/_LocationEssentials-10COQHBB3WT3AA0KK385D2YZ2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/UserNotifications-6BLOVDKNDFKXQQKMM1LUM6X9O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/DataDetection-CU2LPY5O1QPDSBIXC08M36U8I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreTransferable-F0YMXJOUYJ2HWTNJ4V21HLGHZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/Metal-1NHH1GK4XL2E3FTA4CG0NIDS8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/OpenGLES-1RE7AFOHYIPFJ5UIYF191G876.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreLocation-GZIAGEP18F2MRVJH0KEJ4VG8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreMotion-B6C8QQ75BC1ES07KCLAIRX4D9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreVideo-D4XSBZONFSX9YMZBYR3W984J1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreImage-3UB79JS3I6PXC64DVYHCHWWGE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/QuartzCore-7UH42ZIPA4OHNN000G29BGXH3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/CoreMedia-1N0HI9E2ZOI4H3WBJMQA1M4D0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/SwiftUICore-4LTMX6CQBYYAZHUCXBGZZL27J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/UIKit-90J2UJH2DN9LGWKM5VX4RN6TE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules/SwiftUI-7JA6HZVKSU7WTL6KLVZ67MZOM.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ SampleApp (in target 'SampleApp' from project 'SampleApp')
+
+SwiftCompile normal arm64 (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    
+
+SwiftCompile normal arm64 Compiling\ SampleApp.swift /Users/dev/SampleApp/SampleApp/SampleApp.swift (in target 'SampleApp' from project 'SampleApp')
+
+SwiftCompile normal arm64 /Users/dev/SampleApp/SampleApp/SampleApp.swift (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-SwiftPerFileCompile SampleApp.swift
+
+SwiftCompile normal arm64 Compiling\ Other.swift /Users/dev/SampleApp/SampleApp/Other.swift (in target 'SampleApp' from project 'SampleApp')
+/Users/dev/SampleApp/SampleApp/Other.swift:5:12: error: cannot find 'missingThing' in scope
+3 | func greeting() -> String {
+4 |     let unused = 42
+5 |     return missingThing
+  |            `- error: cannot find 'missingThing' in scope
+6 | }
+7 | 
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/dev/SampleApp/SampleApp/Broken.swift -primary-file /Users/dev/SampleApp/SampleApp/Other.swift /Users/dev/SampleApp/SampleApp/SampleApp.swift -emit-dependencies-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.d -emit-const-values-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.swiftconstvalues -emit-reference-dependencies-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.swiftdeps -serialize-diagnostics-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.dia -target arm64-apple-ios18.0 -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -I /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -F /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -swift-version 6 -Onone -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/dev/SampleApp -enable-anonymous-context-mangled-names -file-compilation-dir /Users/dev/SampleApp -Xcc -ivfsstatcache -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/include -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources-normal/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources -no-auto-bridging-header-chaining -module-name SampleApp -const-gather-protocols-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-ios27.2 -target-sdk-version 27.2 -target-sdk-name iphoneos27.2 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.o -debug-module-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule -index-unit-output-path /SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Other.o -index-store-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Index.noindex/DataStore -index-system-modules
+
+SwiftCompile normal arm64 /Users/dev/SampleApp/SampleApp/Other.swift (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-SwiftPerFileCompile Other.swift
+
+SwiftCompile normal arm64 Compiling\ Broken.swift /Users/dev/SampleApp/SampleApp/Broken.swift (in target 'SampleApp' from project 'SampleApp')
+/Users/dev/SampleApp/SampleApp/Broken.swift:7:26: error: cannot convert value of type 'String' to specified type 'Int'
+ 5 | 
+ 6 |     func render() -> String {
+ 7 |         let label: Int = "not a number"
+   |                          `- error: cannot convert value of type 'String' to specified type 'Int'
+ 8 |         return undefinedHelper(count, label)
+ 9 |     }
+
+/Users/dev/SampleApp/SampleApp/Broken.swift:8:16: error: cannot find 'undefinedHelper' in scope
+ 6 |     func render() -> String {
+ 7 |         let label: Int = "not a number"
+ 8 |         return undefinedHelper(count, label)
+   |                `- error: cannot find 'undefinedHelper' in scope
+ 9 |     }
+10 | }
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /Users/dev/SampleApp/SampleApp/Broken.swift /Users/dev/SampleApp/SampleApp/Other.swift /Users/dev/SampleApp/SampleApp/SampleApp.swift -emit-dependencies-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.d -emit-const-values-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.swiftconstvalues -emit-reference-dependencies-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.swiftdeps -serialize-diagnostics-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.dia -target arm64-apple-ios18.0 -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libPreviewsMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#PreviewsMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftUIMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server\#SwiftUIMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -I /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -F /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=5 -swift-version 6 -Onone -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/dev/SampleApp -enable-anonymous-context-mangled-names -file-compilation-dir /Users/dev/SampleApp -Xcc -ivfsstatcache -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/include -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources-normal/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources -no-auto-bridging-header-chaining -module-name SampleApp -const-gather-protocols-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-ios27.2 -target-sdk-version 27.2 -target-sdk-name iphoneos27.2 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.o -debug-module-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule -index-unit-output-path /SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/Broken.o -index-store-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Index.noindex/DataStore -index-system-modules
+
+SwiftCompile normal arm64 /Users/dev/SampleApp/SampleApp/Broken.swift (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-SwiftPerFileCompile Broken.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for SampleApp (in target 'SampleApp' from project 'SampleApp')
+
+SwiftDriver\ Compilation\ Requirements SampleApp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SampleApp -Onone @/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.SwiftFileList -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.2.sdk -target arm64-apple-ios18.0 -g -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Index.noindex/DataStore -swift-version 6 -I /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -F /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos -c -j8 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKStatCaches.noindex/iphoneos27.2-24B8118-6890c9e4970e00494a266ff652f095d9.sdkstatcache -output-file-map /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex -sdk-module-cache-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp_const_extract_protocols.json -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-generated-files.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-own-target-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-all-target-headers.hmap -Xcc -iquote -Xcc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/SampleApp-project-headers.hmap -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/include -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources-normal/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/arm64 -Xcc -I/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-Swift.h -working-directory /Users/dev/SampleApp -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.swiftdoc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftdoc (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftdoc /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.abi.json /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.abi.json (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.abi.json /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.swiftmodule /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftmodule /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/arm64-apple-ios.swiftmodule
+
+SwiftMergeGeneratedHeaders /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/SampleApp-Swift.h /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-Swift.h (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-swiftHeaderTool -arch arm64 /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp-Swift.h -o /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/DerivedSources/SampleApp-Swift.h
+
+Copy /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftsourceinfo (in target 'SampleApp' from project 'SampleApp')
+    cd /Users/dev/SampleApp
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SampleApp.build/Debug-iphoneos/SampleApp.build/Objects-normal/arm64/SampleApp.swiftsourceinfo /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos/SampleApp.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+PruneExplicitPrecompiledModules /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ Other.swift /Users/dev/SampleApp/SampleApp/Other.swift (in target 'SampleApp' from project 'SampleApp')
+	SwiftCompile normal arm64 /Users/dev/SampleApp/SampleApp/Other.swift (in target 'SampleApp' from project 'SampleApp')
+	SwiftCompile normal arm64 Compiling\ Broken.swift /Users/dev/SampleApp/SampleApp/Broken.swift (in target 'SampleApp' from project 'SampleApp')
+	SwiftCompile normal arm64 /Users/dev/SampleApp/SampleApp/Broken.swift (in target 'SampleApp' from project 'SampleApp')
+	Building project SampleApp with scheme SampleApp and configuration Debug
+(5 failures)

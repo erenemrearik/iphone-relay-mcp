@@ -7,3 +7,6 @@ coverage/
 .env
 .env.*
 .claude/settings.local.json
+
+# Captured build logs are test fixtures
+!src/**/__fixtures__/**/*.log
