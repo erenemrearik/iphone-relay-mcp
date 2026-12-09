@@ -13,9 +13,9 @@
 
 </div>
 
-> **Status: pre-release.** The device queue, the Apple CLI wrappers and the log trimmer are
-> built and tested. The MCP server entry point that exposes the four tools is the next
-> milestone, and the package is not on npm yet. Star or watch the repo to hear when it ships.
+> **Status: pre-release.** All four tools work and are tested end to end against an iOS
+> Simulator. Testing on more physical iPhones and the npm release come next. Until then, run it
+> from a clone ([see below](#run-from-a-clone)). Star or watch the repo to hear when it ships.
 
 An MCP server for Claude Code, Cursor, Codex and Windsurf. Your agent calls one tool, and
 the app is built with `xcodebuild`, installed and launched on your iPhone with
@@ -90,7 +90,8 @@ only npm dependencies are the MCP SDK and `zod`.
 
 ### Add it to your agent
 
-These commands work once the package is published to npm.
+These commands work once the package is published to npm. Until then, use
+[Run from a clone](#run-from-a-clone).
 
 **Claude Code**
 
@@ -119,18 +120,34 @@ command = "npx"
 args = ["-y", "iphone-relay-mcp"]
 ```
 
+### Run from a clone
+
+```bash
+git clone https://github.com/erenemrearik/iphone-relay-mcp.git
+cd iphone-relay-mcp
+npm install && npm run build
+claude mcp add iphone-relay -- node "$PWD/dist/index.js"
+```
+
+For other clients, use `node` as the command and the absolute path to `dist/index.js` as the
+only argument.
+
 ## Tools
 
 | Tool | Inputs | Example prompt |
 | :--- | :--- | :--- |
 | `list_devices` | none | "Which iPhones can you deploy to?" |
-| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true) | "Build MyApp on my iPhone and show me the home screen." |
-| `get_device_logs` | `bundleId`, `deviceId?`, `lines` (50) | "The app crashed on launch. What does the log say?" |
+| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true) | "Build MyApp on my iPhone and show me the home screen." |
+| `get_device_logs` | `bundleId`, `deviceId?`, `source` (console), `seconds` (5), `lines` (50), `processName?` | "The app crashed on launch. What does the log say?" |
 | `queue_status` | none | "Is another agent using the iPhone right now?" |
 
-`get_device_logs` can return two things. It can relaunch the app with its console attached
-for a few seconds, which captures `print` output and Swift fatal errors. It can also return a
-summary of the newest crash report: exception, reason and the crashed thread's top frames.
+`bundleId` is optional for `deploy_and_verify`: it is read from the build settings when you
+leave it out.
+
+`get_device_logs` has two sources. `console` (the default) relaunches the app with its console
+attached for a few seconds, which captures `print` output and Swift fatal errors; if the app
+dies during that time, the crash report summary is added. `crash` returns only the newest crash
+report (exception, reason and the crashed thread's top frames) and doesn't relaunch anything.
 `os_log` and `Logger` messages don't go to the console stream, so they don't show up there.
 
 ## How it compares
@@ -181,6 +198,10 @@ Devices and Simulators. Simulators are left out on purpose.
 
 **USB or Wi-Fi?** Both work once the phone is paired. USB is faster and more reliable for
 installs. Over Wi-Fi the phone and the Mac must be on the same network.
+
+**The first build times out in my agent.** A cold build of a large project can take minutes.
+The server sends MCP progress notifications while it waits and builds; if your client still
+gives up, raise its MCP tool timeout.
 
 **Another agent is holding the device.** Call `queue_status` to see who holds it and for how
 long. If that process crashed, its turn expires after 180 seconds.
