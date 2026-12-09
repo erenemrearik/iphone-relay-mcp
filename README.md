@@ -10,7 +10,7 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Native dependencies: 0](https://img.shields.io/badge/native%20deps-0-brightgreen)](#why-iphone-relay-mcp)
 
-<!-- Demo: 15-second terminal + iPhone side-by-side recording goes here as docs/demo.gif -->
+<img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/demo.gif" width="720" alt="Two agents share one iPhone. The first deploy crashes and deploy_and_verify returns the crash report pointing at ContentView.todaysPick. After the fix, the second deploy returns a screenshot of the app.">
 
 </div>
 
