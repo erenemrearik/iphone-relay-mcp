@@ -2,7 +2,7 @@
 
 # iphone-relay-mcp
 
-**Stop choking your 8 GB Mac with iOS Simulators. Let your AI agents build, deploy, and visually verify directly on your physical iPhone.**
+**Let your AI agents build, install and check your app on your real iPhone. One phone, several agents, taking turns.**
 
 [![npm](https://img.shields.io/npm/v/iphone-relay-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/iphone-relay-mcp)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
@@ -14,41 +14,40 @@
 
 </div>
 
-> Tested end to end on a physical iPhone 17 Pro (iOS 27.2.1, over USB) and an iOS Simulator,
-> with Xcode 27.2. Wi-Fi connections are supported by `devicectl` but not tested yet; reports
-> are welcome.
+> Tested end to end with Xcode 27.2 on a physical iPhone 17 Pro (iOS 27.2.1) over USB and
+> Wi-Fi, and on an iOS Simulator.
 
 An MCP server for Claude Code, Cursor, Codex and Windsurf. Your agent calls one tool, and
 the app is built with `xcodebuild`, installed and launched on your iPhone with
 `xcrun devicectl`, and comes back as a 512 px screenshot. If the build fails, the agent gets
-the compiler errors, not 400 lines of build log.
+the compiler errors, not 400 lines of build log. If the app crashes, it gets the crash report
+from that run.
 
-## The problem
+## Why a real iPhone
 
-A booted iOS Simulator is a second operating system running on your Mac. On an 8 GB Mac
-that memory comes straight out of what your editor, your browser and your AI agents need.
+Some things only show up on the device: the camera, Bluetooth, NFC, real performance and
+heat, and how the app feels in your hand. A simulator also costs your Mac a lot of memory.
+On an 8 GB M2 Mac, a booted iPhone 17 Pro simulator (iOS 26.5) with one app running took
+**2.47 GB across 194 processes**, measured with `footprint --sum`. That memory comes out of
+what your editor, your browser and your agents need.
 
-| | iOS Simulator | iphone-relay-mcp + your iPhone |
-| :--- | :--- | :--- |
-| Memory on the Mac | ~1 GB for one idle simulator (230 processes), before your app runs | 0 MB: the app runs on the phone |
-| Performance | Mac hardware pretending to be a phone | Real device: real GPU, camera, sensors, thermals |
-| Parallel agents | Each agent tends to boot its own simulator | Agents take turns on one iPhone through a FIFO queue |
-| Failed build output | Full `xcodebuild` log | Only the errors, about 98% smaller |
-
-Measured on an 8 GB M2 Mac with Xcode 27.2 and an iPhone 17 Pro simulator (iOS 26.5), with
-the Simulator window closed. To check your own machine while a simulator is booted:
-
-```bash
-ps -axo rss=,command= | awk '/CoreSimulator|launchd_sim|simruntime/ && !/awk/ {s+=$1; n++} END {printf "%d processes, %.2f GB\n", n, s/1048576}'
-```
+If you stay on simulators, [simslim](https://github.com/MobAI-App/simslim) makes them much
+lighter. If you'd rather test on the phone in your pocket, this server is for that.
 
 ## Why iphone-relay-mcp
 
-**A queue for parallel agents.** Running three or four agent sessions at once is normal now,
+**Several agents, one iPhone.** Running three or four agent sessions at once is normal now,
 but there is only one iPhone on the desk. Every session waits its turn in a FIFO queue
 stored in `~/.iphone-relay/lock.json`. If an agent crashes or the Mac sleeps, its turn
 expires after 180 seconds and the next one goes. A job that loses its turn is stopped, so two
 agents never drive the phone at the same time.
+
+**The crash report from this run.** iOS writes a crash report about a second after the app
+dies. `get_device_logs` notes which reports existed before the run and waits for the new one,
+so the agent reads why its own build crashed, not an older crash.
+
+**Small enough to leave on.** Four tools. Their definitions are 3,822 bytes of
+`tools/list` JSON, about 1,000 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
 lines around them and a hint. On real Xcode 27.2 failures, a compile error log goes from
@@ -69,13 +68,10 @@ clang: linker command failed with exit code 1 (use -v to see invocation)
 Hint: Check that every referenced symbol's framework or library is linked to the target.
 ```
 
-**One call from code to screenshot.** `deploy_and_verify` waits for the device, builds,
-installs, launches, waits a few seconds and returns a screenshot. That's one tool call
-instead of four.
-
 **Nothing extra to install.** It uses what Xcode already ships: `xcodebuild`,
-`xcrun devicectl` and `sips`. No WebDriverAgent, no `go-ios`, no Python, no `sharp`. The
-only npm dependencies are the MCP SDK and `zod`.
+`xcrun devicectl` and `sips`. Nothing is installed on the phone except your app, Xcode
+doesn't need to be open, and there is no `sudo` step. The only npm dependencies are the MCP
+SDK and `zod`.
 
 ## Quick start
 
@@ -144,24 +140,60 @@ leave it out.
 
 `get_device_logs` has two sources. `console` (the default) relaunches the app with its console
 attached for a few seconds, which captures `print` output and Swift fatal errors; if the app
-dies during that time, the crash report summary is added. `crash` returns only the newest crash
-report (exception, reason and the crashed thread's top frames) and doesn't relaunch anything.
-`os_log` and `Logger` messages don't go to the console stream, so they don't show up there.
+dies during that time, the crash report from that run is added. `crash` returns only the
+newest crash report (exception, reason and the crashed thread's top frames) and doesn't
+relaunch anything. `os_log` and `Logger` messages don't go to the console stream, so they
+don't show up there.
+
+## Taps and swipes
+
+iphone-relay-mcp doesn't tap the screen. On a physical iPhone that needs either
+WebDriverAgent installed on the phone or private device protocols, and both go against the
+"only what Xcode ships" rule above. Xcode 27.2's own interaction tools would be the natural
+choice, but they only accept simulators: pointed at a physical iPhone they answer
+"Supported: iOS [Simulator] 27.0+".
+
+For taps, run [iphone-control](https://github.com/Derrors/iphone-control) next to this
+server. It drives a physical iPhone natively on iOS 27 and through WebDriverAgent on earlier
+versions, and its setup can register itself with Claude Code and Codex. The two divide the
+work:
+
+1. `deploy_and_verify` builds, installs and launches the app and returns a first screenshot.
+2. iphone-control taps, swipes and types through the flow you want to check.
+3. If something goes wrong, `get_device_logs` returns the console output or the crash report.
+
+iphone-control doesn't take part in the queue. When several agents share one phone, let a
+single agent do the tapping.
+
+## Context cost
+
+Every MCP server's tool definitions are sent to the model in each session, whether the tools
+are used or not. Measured as the size of the `tools/list` JSON on the same Mac (December 2026):
+
+| Server | Tools | `tools/list` size | Roughly |
+| :--- | ---: | ---: | ---: |
+| iphone-relay-mcp 0.1.0 | 4 | 3,822 bytes | ~1,000 tokens |
+| Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
+
+Tokens are estimated at four bytes per token. To measure another server, list its tools with
+any MCP client and count the bytes of the JSON.
 
 ## How it compares
 
-| | iphone-relay-mcp | [XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) | [mobile-mcp](https://github.com/mobile-next/mobile-mcp) |
-| :--- | :--- | :--- | :--- |
-| Focus | Build, run and screenshot on one physical iPhone | Full Xcode workflow: simulators, devices, macOS, tests | UI automation on iOS and Android |
-| Tool surface | 4 tools | Large, many workflows | Medium, UI focused |
-| Physical iPhone setup | Pair once, nothing installed on the phone | Native Xcode tooling | WebDriverAgent on the phone, plus `go-ios` for tunneling |
-| Several agents, one device | FIFO queue with crash recovery | Not a focus | Not a focus |
-| Failed build output | Errors only, with source context | See its docs | Not applicable |
-| Taps and swipes | No | Simulator UI automation | Yes |
+| | iphone-relay-mcp | [Xcode 27 MCP](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode) | [MobileBuildMCP](https://github.com/getsentry/MobileBuildMCP) | [mobile-mcp](https://github.com/mobile-next/mobile-mcp) | [iphone-control](https://github.com/Derrors/iphone-control) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Focus | Build, run, check and debug on a physical iPhone | Xcode itself: projects, builds, previews, tests | Full Xcode workflow, formerly XcodeBuildMCP | UI automation on iOS and Android | Driving a physical iPhone or iPad |
+| Tool surface | 4 tools | 54 tools | Up to 82 tools in 15 workflows; simulator tools on by default | UI focused | Device control |
+| Builds your Xcode project onto a physical iPhone | Yes | Through Xcode | Yes | No, installs a built app | No |
+| Taps on a physical iPhone | No, pair it with iphone-control | No, simulators only | Simulator UI automation | Yes, with WebDriverAgent | Yes |
+| Needs Xcode open | No | Yes, or headless mode with `sudo` | No | No | No |
+| Several agents, one device | FIFO queue with crash recovery | Not documented | Not documented | Not documented | Not documented |
+| Crash report of the current run | Yes | Not documented | Not documented | Not documented | Not documented |
 
-Pick XcodeBuildMCP if you want the whole Xcode toolbox. Pick mobile-mcp if your agent needs
-to tap through the UI. Pick iphone-relay-mcp if you want a small, cheap tool that puts the app
-on your phone and shows you the result.
+Pick Xcode's own server or MobileBuildMCP if you want the whole Xcode toolbox. Pick mobile-mcp
+or iphone-control if the agent mostly taps through the UI. Pick iphone-relay-mcp for a small
+tool that puts the app on your phone, shows the result and explains crashes, and add
+iphone-control when you also need taps.
 
 ## Architecture
 
@@ -182,8 +214,8 @@ a lock file guarded by a small file mutex and atomic renames, so they need no da
 
 ## Troubleshooting
 
-**"Device locked. Unlock your iPhone and retry."** Installing and launching need an unlocked
-phone. Unlock it, or set Auto-Lock to a longer time while you work.
+**"Device locked. Unlock your iPhone and retry."** Installing works while the phone is
+locked, but launching doesn't. Unlock it, or set Auto-Lock to a longer time while you work.
 
 **"Code signing failed" or "requires a development team".** Open the project in Xcode once,
 choose your team under Signing & Capabilities, and run the tool again.
@@ -194,8 +226,8 @@ let the phone restart.
 **The iPhone is not in `list_devices`.** Check that the phone shows up in Xcode under Window >
 Devices and Simulators. Simulators are left out on purpose.
 
-**USB or Wi-Fi?** Both work once the phone is paired. USB is faster and more reliable for
-installs. Over Wi-Fi the phone and the Mac must be on the same network.
+**USB or Wi-Fi?** Both work once the phone is paired, and `list_devices` shows which one is in
+use. USB is faster for installs. Over Wi-Fi the phone and the Mac must be on the same network.
 
 **The first build times out in my agent.** A cold build of a large project can take minutes.
 The server sends MCP progress notifications while it waits and builds; if your client still
@@ -206,7 +238,8 @@ long. If that process crashed, its turn expires after 180 seconds.
 
 ## Contributing
 
-Issues and pull requests are welcome.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the
+tests and what makes a useful bug report.
 
 ```bash
 git clone https://github.com/erenemrearik/iphone-relay-mcp.git
@@ -215,17 +248,6 @@ npm install
 git config core.hooksPath .githooks
 npm run typecheck && npm test
 ```
-
-`npm run test:integration` runs the real pipeline (build, install, launch, screenshot)
-against a booted iOS Simulator. It takes about a minute on a cold build.
-
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`,
-  `fix:`, `docs:`...). The hooks in `.githooks/` check the format.
-- Test fixtures in `src/apple/__fixtures__` are real, sanitized Xcode output. If you see a
-  failure the log trimmer handles badly, a sanitized log as a fixture is the most useful
-  contribution.
-- Read [CLAUDE.md](CLAUDE.md) for the code rules. The most important one: nothing in `src/`
-  may write to stdout, because stdout carries the MCP protocol.
 
 ## License
 
