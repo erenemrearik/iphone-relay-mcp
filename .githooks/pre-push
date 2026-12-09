@@ -1,0 +1,32 @@
+#!/bin/sh
+# Blocks a push if any outgoing commit carries AI attribution in its message, author or committer.
+banned_message='co-authored-by|generated with|anthropic|🤖'
+banned_identity='claude|anthropic|noreply@anthropic'
+status=0
+
+# Works for SHA-1 and SHA-256 repos: an all-zero id means "no commit".
+is_zero() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac; }
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  is_zero "$local_sha" && continue
+  if is_zero "$remote_sha"; then
+    range="$local_sha --not --remotes"
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  if ! shas=$(git rev-list $range); then
+    echo "pre-push: could not list outgoing commits; stopping the push to be safe." >&2
+    exit 1
+  fi
+  for sha in $shas; do
+    if git log -1 --format='%B' "$sha" | grep -qiE "$banned_message" ||
+       git log -1 --format='%an%n%ae%n%cn%n%ce' "$sha" | grep -qiE "$banned_identity"; then
+      echo "pre-push: $(git log -1 --format='%h %s' "$sha") carries AI attribution." >&2
+      status=1
+    fi
+  done
+  case "$remote_ref" in *[Cc]laude*) echo "pre-push: branch name mentions an AI tool: $remote_ref" >&2; status=1 ;; esac
+done
+
+[ $status -ne 0 ] && echo "pre-push: push stopped. Fix the commits and retry." >&2
+exit $status
