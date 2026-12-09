@@ -43,8 +43,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
     "clean": "rm -rf dist",
-    "prepublishOnly": "npm run clean && npm run typecheck && npm test && npm run build",
-    "test:integration": "IPHONE_RELAY_INTEGRATION=1 node --test src/apple/integration.test.ts"
+    "prepublishOnly": "npm run clean && npm run typecheck && npm test && npm run build && npm run smoke",
+    "test:integration": "IPHONE_RELAY_INTEGRATION=1 node --test src/apple/integration.test.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
