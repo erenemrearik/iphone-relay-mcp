@@ -1,0 +1,14 @@
+[
+  {
+    "target": "SampleApp",
+    "action": "build",
+    "buildSettings": {
+      "TARGET_BUILD_DIR": "/Users/dev/.iphone-relay/DerivedData/SampleApp-1a2b3c4d/Build/Products/Debug-iphoneos",
+      "WRAPPER_NAME": "SampleApp.app",
+      "WRAPPER_EXTENSION": "app",
+      "FULL_PRODUCT_NAME": "SampleApp.app",
+      "PRODUCT_BUNDLE_IDENTIFIER": "dev.iphonerelay.SampleApp",
+      "EXECUTABLE_NAME": "SampleApp"
+    }
+  }
+]
