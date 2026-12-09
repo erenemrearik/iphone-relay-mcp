@@ -3,6 +3,14 @@
  * act on. Pure functions, tested against real captured fixtures.
  */
 
+import { clipLine, clipText } from "../utils/text.ts";
+
+/** A single console line longer than this is clipped. */
+const MAX_LINE_CHARS = 300;
+/** Total size of the console lines returned; older lines are dropped first. */
+const MAX_CONSOLE_CHARS = 8_000;
+const MAX_CRASH_SUMMARY_CHARS = 8_000;
+
 /** Lines printed by devicectl itself or by the simulator runtime, not by the app. */
 const CONSOLE_NOISE: readonly RegExp[] = [
   /^Launched application with .+ bundle identifier\.$/,
@@ -16,13 +24,25 @@ export interface TrimmedLines {
   readonly omitted: number;
 }
 
-/** Drops devicectl and runtime noise and blank lines, then keeps the last `maxLines`. */
+/**
+ * Drops devicectl and runtime noise and blank lines, clips long lines, then keeps the newest
+ * lines that fit in both `maxLines` and the size budget.
+ */
 export function filterConsoleLines(lines: readonly string[], maxLines: number): TrimmedLines {
   // The console is a pseudo-terminal, so app lines arrive with a trailing carriage return.
   const useful = lines
     .map((line) => line.replace(/\r$/, ""))
-    .filter((line) => line.trim() !== "" && !CONSOLE_NOISE.some((noise) => noise.test(line)));
-  const kept = maxLines >= 1 ? useful.slice(-Math.floor(maxLines)) : [];
+    .filter((line) => line.trim() !== "" && !CONSOLE_NOISE.some((noise) => noise.test(line)))
+    .map((line) => clipLine(line, MAX_LINE_CHARS));
+  const newest = maxLines >= 1 ? useful.slice(-Math.floor(maxLines)) : [];
+  const kept: string[] = [];
+  let size = 0;
+  for (let i = newest.length - 1; i >= 0; i -= 1) {
+    const line = newest[i] ?? "";
+    if (size + line.length + 1 > MAX_CONSOLE_CHARS) break;
+    size += line.length + 1;
+    kept.unshift(line);
+  }
   return { lines: kept, omitted: useful.length - kept.length };
 }
 
@@ -56,11 +76,16 @@ interface CrashHeader {
  * raw text when the report is in an unknown format.
  */
 export function summarizeCrashReport(text: string, maxFrames = 12): string {
+  return clipText(summarize(text, maxFrames), MAX_CRASH_SUMMARY_CHARS);
+}
+
+function summarize(text: string, maxFrames: number): string {
   const newline = text.indexOf("\n");
   const header = parseJson<CrashHeader>(newline === -1 ? text : text.slice(0, newline));
   const body = newline === -1 ? null : parseJson<CrashBody>(text.slice(newline + 1));
   if (header === null || body === null) {
-    return `Crash report (unparsed, last lines):\n${text.trim().split("\n").slice(-40).join("\n")}`;
+    const tail = text.trim().split("\n").slice(-40).map((line) => clipLine(line, MAX_LINE_CHARS));
+    return `Crash report (unparsed, last lines):\n${tail.join("\n")}`;
   }
 
   const app = [header.app_name ?? body.procName ?? "app", header.app_version, header.build_version && `(${header.build_version})`]

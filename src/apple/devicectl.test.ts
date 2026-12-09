@@ -154,6 +154,23 @@ describe("device logs", () => {
     assert.deepEqual(filterConsoleLines(["1", "2"], 0), { lines: [], omitted: 2 });
   });
 
+  test("clips very long console lines and keeps the newest lines within a size budget", () => {
+    const huge = filterConsoleLines(["y".repeat(100_000)], 50);
+    const many = filterConsoleLines(Array.from({ length: 500 }, (_, i) => `${String(i)} ${"z".repeat(1000)}`), 500);
+
+    assert.ok((huge.lines[0] ?? "").length <= 340);
+    assert.match(huge.lines[0] ?? "", /clipped/);
+    assert.ok(many.lines.join("\n").length <= 8_000);
+    assert.equal(many.lines.length + many.omitted, 500);
+    assert.match(many.lines.at(-1) ?? "", /^499 /);
+  });
+
+  test("keeps an unreadable crash report summary small", () => {
+    const summary = summarizeCrashReport("q".repeat(1_000_000));
+
+    assert.ok(summary.length <= 8_000, String(summary.length));
+  });
+
   test("summarizes a real iOS crash report", () => {
     const summary = summarizeCrashReport(fixture("crash/SampleApp-index-out-of-range.ips"));
 
