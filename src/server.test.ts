@@ -19,6 +19,7 @@ function fakeContext(): ToolContext {
       resolveDevice: async () => PHONE,
       installApp: notUsed,
       launchApp: notUsed,
+      isProcessRunning: notUsed,
       screenshot: notUsed,
       captureConsole: notUsed,
       crashReportPaths: notUsed,

@@ -273,6 +273,33 @@ describe("Devicectl client", () => {
     assert.equal(calls[0]?.args.at(-4), "dev.iphonerelay.SampleApp", "bundle id comes right before the output flags");
   });
 
+  test("tells whether a launched app is still running on a real iPhone", async () => {
+    const calls: Call[] = [];
+    const running = new Devicectl({ run: fakeDevicectl({ "info processes": json("devicectl/processes-running.physical.json") }, calls) });
+    const exited = new Devicectl({ run: fakeDevicectl({ "info processes": json("devicectl/processes-exited.physical.json") }) });
+
+    assert.equal(await running.isProcessRunning("00008150-000A11112222801E", 4242), true);
+    assert.equal(await exited.isProcessRunning("00008150-000A11112222801E", 4242), false);
+    assert.ok(calls[0]?.args.includes("processIdentifier == 4242"), "filters on the device instead of listing every process");
+  });
+
+  test("does not count a different process with the same pid filter result", async () => {
+    const other = OK({ runningProcesses: [{ executable: "file:///usr/libexec/other", processIdentifier: 7 }] });
+    const client = new Devicectl({ run: fakeDevicectl({ "info processes": other }) });
+
+    assert.equal(await client.isProcessRunning("00008150-000A11112222801E", 4242), false);
+  });
+
+  test("rejects a pid that is not a positive integer before running anything", async () => {
+    const calls: Call[] = [];
+    const client = new Devicectl({ run: fakeDevicectl({}, calls) });
+
+    for (const pid of [0, -1, 1.5, Number.NaN]) {
+      await assert.rejects(client.isProcessRunning("00008150-000A11112222801E", pid), (e: unknown) => isRelayError(e, "invalid_input"));
+    }
+    assert.equal(calls.length, 0);
+  });
+
   test("captures a screenshot to a .png destination", async () => {
     const calls: Call[] = [];
     const client = new Devicectl({ run: fakeDevicectl({ "capture screenshot": json("devicectl/capture-screenshot.json") }, calls) });

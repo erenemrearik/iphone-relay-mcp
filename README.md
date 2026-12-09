@@ -42,11 +42,13 @@ stored in `~/.iphone-relay/lock.json`. If an agent crashes or the Mac sleeps, it
 expires after 180 seconds and the next one goes. A job that loses its turn is stopped, so two
 agents never drive the phone at the same time.
 
-**The crash report from this run.** iOS writes a crash report about a second after the app
-dies. `get_device_logs` notes which reports existed before the run and waits for the new one,
-so the agent reads why its own build crashed, not an older crash.
+**The crash report from this run.** If the app dies within a few seconds of launch,
+`deploy_and_verify` returns its crash report instead of a screenshot of the home screen.
+iOS writes the report about a second after the app dies, so both `deploy_and_verify` and
+`get_device_logs` note which reports existed before the launch and wait for the new one. The
+agent reads why its own build crashed, not an older crash.
 
-**Small enough to leave on.** Four tools. Their definitions are 3,822 bytes of
+**Small enough to leave on.** Four tools. Their definitions are 3,879 bytes of
 `tools/list` JSON, about 1,000 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
@@ -158,7 +160,8 @@ server. It drives a physical iPhone natively on iOS 27 and through WebDriverAgen
 versions, and its setup can register itself with Claude Code and Codex. The two divide the
 work:
 
-1. `deploy_and_verify` builds, installs and launches the app and returns a first screenshot.
+1. `deploy_and_verify` builds, installs and launches the app and returns a first screenshot,
+   or the crash report if the app dies on launch.
 2. iphone-control taps, swipes and types through the flow you want to check.
 3. If something goes wrong, `get_device_logs` returns the console output or the crash report.
 
@@ -172,7 +175,7 @@ are used or not. Measured as the size of the `tools/list` JSON on the same Mac (
 
 | Server | Tools | `tools/list` size | Roughly |
 | :--- | ---: | ---: | ---: |
-| iphone-relay-mcp 0.1.0 | 4 | 3,822 bytes | ~1,000 tokens |
+| iphone-relay-mcp | 4 | 3,879 bytes | ~1,000 tokens |
 | Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
 
 Tokens are estimated at four bytes per token. To measure another server, list its tools with

@@ -8,6 +8,7 @@ import {
   parseCrashFiles,
   parseLaunchedPid,
   parseLockState,
+  parseProcessRunning,
   parsePhysicalDevices,
   unwrapResult,
   type DeviceSummary,
@@ -123,6 +124,14 @@ export class Devicectl {
     assertBundleId(bundleId);
     const args = ["device", "process", "launch", "--device", udid, "--terminate-existing", bundleId];
     return parseLaunchedPid(await this.#call(args, "Launching the app", LAUNCH_TIMEOUT_MS, options.signal));
+  }
+
+  /** Whether the process is still alive. The filter runs on the device, so the reply stays small. */
+  async isProcessRunning(udid: string, pid: number, options: CallOptions = {}): Promise<boolean> {
+    assertUdid(udid);
+    if (!Number.isSafeInteger(pid) || pid <= 0) throw new RelayError("invalid_input", `Not a valid process id: ${String(pid)}`);
+    const args = ["device", "info", "processes", "--device", udid, "--filter", `processIdentifier == ${String(pid)}`];
+    return parseProcessRunning(await this.#call(args, "Listing processes", QUERY_TIMEOUT_MS, options.signal), pid);
   }
 
   /** Writes a PNG screenshot of the primary display to `destination`. */

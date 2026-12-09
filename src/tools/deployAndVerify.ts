@@ -8,12 +8,14 @@ import { resolveProject } from "../apple/xcodebuild.ts";
 import { RelayError } from "../errors.ts";
 import type { ImagePayload } from "../types.ts";
 import type { RequestContext, ToolContext } from "./context.ts";
+import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice, type HeldDevice } from "./deviceLock.ts";
 import { errorText, guard, seconds, textResult, type ToolResult } from "./result.ts";
 import { bundleIdSchema, deviceIdSchema } from "./schemas.ts";
 
 export const DEPLOY_DESCRIPTION =
-  "Build an Xcode scheme, install it on a connected iPhone, launch it and return a screenshot. " +
+  "Build an Xcode scheme, install it on a connected iPhone, launch it and return a screenshot, " +
+  "or the crash report if the app stops right after launch. " +
   "Waits in line if another agent is using the device. " +
   "When the build fails it returns only the compiler errors.";
 
@@ -77,30 +79,50 @@ async function deploy(
   }
 
   request.progress?.(`Installing on "${device.name}".`);
-  const installMs = await timed(() => context.devices.installApp(device.udid, build.app.appPath, { signal }));
-  const launchMs = await timed(() => context.devices.launchApp(device.udid, bundleId, { signal }));
+  const install = await timed(() => context.devices.installApp(device.udid, build.app.appPath, { signal }));
+  // Reports from earlier runs must not be shown as this launch's crash.
+  const processName = build.app.executableName ?? bundleId.split(".").at(-1) ?? bundleId;
+  const before = await crashReportsBefore(context, device, processName, signal);
+  const launch = await timed(() => context.devices.launchApp(device.udid, bundleId, { signal }));
   if (input.waitSeconds > 0) await context.sleep(input.waitSeconds * 1000, signal);
-  const image = input.takeScreenshot ? await capture(context, device, signal) : undefined;
 
-  const timings = { buildMs: build.durationMs, installMs, launchMs };
+  const timings = { buildMs: build.durationMs, installMs: install.ms, launchMs: launch.ms };
+  const details = [stepsLine(input, timings), ...queueLine(held.waitedMs)];
+  if (launch.value !== null && !(await stillRunning(context, device, launch.value, signal))) {
+    const crash = await newCrashSection(context, device, processName, before, signal);
+    const when = input.waitSeconds > 0 ? `within ${String(input.waitSeconds)}s of launch` : "right after launch";
+    return errorText([`${input.scheme} stopped running ${when} on "${device.name}" (${deviceTraits(device)}).`, ...details, "", crash].join("\n"));
+  }
+
+  const image = input.takeScreenshot ? await capture(context, device, signal) : undefined;
   const notes = input.bundleId !== undefined && build.app.bundleId !== null && build.app.bundleId !== input.bundleId
     ? [`Note: the built app's bundle identifier is ${build.app.bundleId}.`]
     : [];
-  return textResult([...summary(input, device, timings, held.waitedMs), ...notes].join("\n"), image);
+  return textResult([`Deployed ${input.scheme} to "${device.name}" (${deviceTraits(device)}).`, ...details, ...notes].join("\n"), image);
 }
 
-function summary(input: DeployInput, device: DeviceSummary, timings: Timings, waitedMs: number): string[] {
-  const steps = [
+/** A failed check is logged and treated as "running": only a confirmed exit is reported as one. */
+async function stillRunning(context: ToolContext, device: DeviceSummary, pid: number, signal: AbortSignal): Promise<boolean> {
+  try {
+    return await context.devices.isProcessRunning(device.udid, pid, { signal });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    context.log(`Could not check whether the app is still running: ${error instanceof Error ? error.message : String(error)}`);
+    return true;
+  }
+}
+
+function stepsLine(input: DeployInput, timings: Timings): string {
+  return [
     `Build ${seconds(timings.buildMs)}`,
     `install ${seconds(timings.installMs)}`,
     `launch ${seconds(timings.launchMs)}`,
     `waited ${String(input.waitSeconds)}s`,
-  ];
-  return [
-    `Deployed ${input.scheme} to "${device.name}" (${deviceTraits(device)}).`,
-    steps.join(" · "),
-    ...(waitedMs >= 1000 ? [`Waited ${String(Math.round(waitedMs / 1000))}s in the device queue.`] : []),
-  ];
+  ].join(" · ");
+}
+
+function queueLine(waitedMs: number): string[] {
+  return waitedMs >= 1000 ? [`Waited ${String(Math.round(waitedMs / 1000))}s in the device queue.`] : [];
 }
 
 function deviceTraits(device: DeviceSummary): string {
@@ -118,8 +140,8 @@ async function capture(context: ToolContext, device: DeviceSummary, signal: Abor
   }
 }
 
-async function timed(step: () => Promise<unknown>): Promise<number> {
+async function timed<T>(step: () => Promise<T>): Promise<{ readonly value: T; readonly ms: number }> {
   const started = Date.now();
-  await step();
-  return Date.now() - started;
+  const value = await step();
+  return { value, ms: Date.now() - started };
 }

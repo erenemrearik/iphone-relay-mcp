@@ -64,6 +64,10 @@ function fakeDevices(events: string[], overrides: Partial<DeviceApi> = {}): Devi
       await writeFile(destination, "png");
       return { width: 1206, height: 2622 };
     },
+    isProcessRunning: async (_udid, pid) => {
+      events.push(`running? ${String(pid)}`);
+      return true;
+    },
     captureConsole: async () => ({ lines: ["hello"], omitted: 0, appExited: false }),
     crashReportPaths: async () => new Set<string>(),
     latestCrashReport: async () => null,
@@ -117,6 +121,7 @@ describe("deploy_and_verify", () => {
       "install /dd/SampleApp.app",
       "launch dev.iphonerelay.SampleApp",
       "sleep 3000",
+      "running? 4242",
       "screenshot",
       "release",
     ]);
@@ -126,6 +131,66 @@ describe("deploy_and_verify", () => {
     assert.match(text, /Waited 12s in the device queue/);
     assert.equal(result.content.filter((part) => part.type === "image").length, 1);
     assert.ok(progress.some((m) => /2 jobs ahead/.test(m)));
+  });
+
+  test("reports a crash right after launch with this run's crash report instead of a screenshot", async () => {
+    const events: string[] = [];
+    const devices = fakeDevices(events, {
+      crashReportPaths: async (_udid, processName) => {
+        events.push(`list before ${processName}`);
+        return new Set(["SampleApp-old.ips"]);
+      },
+      isProcessRunning: async () => false,
+      latestCrashReport: async (_udid, _name, options) => {
+        events.push(`crash excluding ${[...(options?.excluding ?? [])].join(",")}`);
+        return { path: "SampleApp-new.ips", text: fixture("crash/SampleApp-index-out-of-range.ips") };
+      },
+    });
+
+    const result = await deployAndVerify(context(events, { devices }))(DEPLOY, request());
+
+    assert.equal(result.isError, true);
+    const text = textOf(result);
+    assert.match(text, /^SampleApp stopped running within 3s of launch on "Test iPhone"/);
+    assert.match(text, /Build 41\.2s/);
+    assert.match(text, /Crash report: SampleApp/);
+    assert.match(text, /\(SampleApp-new\.ips\)/);
+    assert.equal(result.content.filter((part) => part.type === "image").length, 0, "no screenshot of the home screen");
+    assert.deepEqual(events.slice(0, 3), ["acquire SampleApp", "install /dd/SampleApp.app", "list before SampleApp"]);
+    assert.ok(events.includes("crash excluding SampleApp-old.ips"));
+    assert.equal(events.at(-1), "release");
+  });
+
+  test("still returns the screenshot when the process check itself fails", async () => {
+    const events: string[] = [];
+    const logged: string[] = [];
+    const devices = fakeDevices(events, {
+      isProcessRunning: async () => {
+        throw new RelayError("device_command_failed", "Listing processes failed.");
+      },
+    });
+
+    const result = await deployAndVerify(context(events, { devices, log: (m) => logged.push(m) }))(DEPLOY, request());
+
+    assert.equal(result.isError, undefined);
+    assert.match(textOf(result), /^Deployed SampleApp/);
+    assert.equal(result.content.filter((part) => part.type === "image").length, 1);
+    assert.ok(logged.some((m) => /Listing processes failed/.test(m)));
+  });
+
+  test("skips the process check when the launch reports no pid", async () => {
+    const events: string[] = [];
+    const devices = fakeDevices(events, {
+      launchApp: async () => null,
+      isProcessRunning: async () => {
+        throw new Error("must not be called");
+      },
+    });
+
+    const result = await deployAndVerify(context(events, { devices }))(DEPLOY, request());
+
+    assert.equal(result.isError, undefined);
+    assert.match(textOf(result), /^Deployed SampleApp/);
   });
 
   test("returns only the trimmed compiler errors when the build fails", async () => {

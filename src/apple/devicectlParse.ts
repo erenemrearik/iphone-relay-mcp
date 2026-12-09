@@ -220,6 +220,14 @@ export function parseLaunchedPid(result: unknown): number | null {
   return parsed.success ? parsed.data.process.processIdentifier : null;
 }
 
+/** Reads `devicectl device info processes`: true when the list holds a process with this pid. */
+export function parseProcessRunning(result: unknown, pid: number): boolean {
+  const parsed = z
+    .object({ runningProcesses: z.array(z.object({ processIdentifier: z.number() }).passthrough()) })
+    .safeParse(result);
+  return parsed.success && parsed.data.runningProcesses.some((process) => process.processIdentifier === pid);
+}
+
 export interface CrashFile {
   readonly path: string;
   readonly modifiedAt: number;

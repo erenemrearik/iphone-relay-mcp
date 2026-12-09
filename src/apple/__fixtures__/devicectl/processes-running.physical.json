@@ -1,0 +1,30 @@
+{
+    "info": {
+        "arguments": [
+            "devicectl",
+            "device",
+            "info",
+            "processes",
+            "--device",
+            "00008150-000A11112222801E",
+            "--filter",
+            "processIdentifier == 4242",
+            "--json-output",
+            "-"
+        ],
+        "commandType": "devicectl.device.info.processes",
+        "environment": {},
+        "jsonVersion": 5,
+        "outcome": "success",
+        "version": "651.32"
+    },
+    "result": {
+        "deviceIdentifier": "11111111-2222-3333-4444-555555555555",
+        "runningProcesses": [
+            {
+                "executable": "file:///private/var/containers/Bundle/Application/AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE/SampleApp.app/SampleApp",
+                "processIdentifier": 4242
+            }
+        ]
+    }
+}
