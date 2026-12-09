@@ -88,6 +88,18 @@ export function run(command: string, args: readonly string[], options: ExecOptio
   });
 }
 
+const CHILD_POLL_MS = 25;
+
+/** Resolves true once every child has exited, or false after `timeoutMs`. Used on shutdown. */
+export async function waitForChildren(timeoutMs: number): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (activeChildren.size > 0) {
+    if (Date.now() >= deadline) return false;
+    await new Promise((resolve) => setTimeout(resolve, CHILD_POLL_MS));
+  }
+  return true;
+}
+
 /** Stops every running child process group. Used on server shutdown. */
 export function killAllActive(signal: NodeJS.Signals = "SIGTERM"): void {
   for (const child of activeChildren) {

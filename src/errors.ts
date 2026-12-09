@@ -17,7 +17,8 @@ export type RelayErrorKind =
   | "lock_timeout"
   | "lock_aborted"
   | "lock_lost"
-  | "lock_io";
+  | "lock_io"
+  | "shutting_down";
 
 export class RelayError extends Error {
   readonly kind: RelayErrorKind;
