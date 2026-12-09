@@ -72,6 +72,18 @@ describe("devicectl parsing", () => {
     );
   });
 
+  test("reads the lock state of a real iPhone while locked and unlocked", () => {
+    assert.equal(parseLockState(unwrapResult(json("devicectl/lock-state-locked.physical.json"), "Reading the lock state")), true);
+    assert.equal(parseLockState(unwrapResult(json("devicectl/lock-state-unlocked.physical.json"), "Reading the lock state")), false);
+  });
+
+  test("tells the agent to unlock when a real iPhone refuses a launch while locked", () => {
+    assert.throws(
+      () => unwrapResult(json("devicectl/error-launch-locked.physical.json"), "Launching the app"),
+      (e: unknown) => isRelayError(e, "device_locked") && /Unlock your iPhone and retry/.test((e as Error).message),
+    );
+  });
+
   test("maps unknown transports to unknown", () => {
     assert.equal(connectionTypeOf("sameMachine"), "unknown");
     assert.equal(connectionTypeOf(undefined), "unknown");
@@ -400,4 +412,5 @@ describe("Devicectl client", () => {
     assert.equal(report?.text, ips);
     assert.equal(await client.latestCrashReport("00008110-000A11112222801E", "Missing"), null);
   });
+
 });

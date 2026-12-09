@@ -1,0 +1,12 @@
+{
+  "info": {
+    "commandType": "devicectl.device.info.lockState",
+    "outcome": "success",
+    "version": "651.32"
+  },
+  "result": {
+    "deviceIdentifier": "AAAAAAAA-2222-4222-8222-222222222222",
+    "passcodeRequired": true,
+    "unlockedSinceBoot": true
+  }
+}
