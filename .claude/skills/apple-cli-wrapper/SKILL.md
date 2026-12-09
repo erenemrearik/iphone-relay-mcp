@@ -9,8 +9,9 @@ How to call `xcodebuild`, `xcrun devicectl` and `sips` so the results are reliab
 cheap to hand to a language model.
 
 Facts below are marked **[verified]** when they were checked on Xcode 27.2
-(`devicectl` 651.32) on 2026-12-09, and **[unverified]** when they still need a check against
-a real connected iPhone. When you confirm an unverified fact, capture the output as a test
+(`devicectl` 651.32) on 2026-12-09, **[verified on iPhone]** when they were also checked on a
+physical iPhone 17 Pro with iOS 27.2.1 over USB the same day, and **[unverified]** when they
+still need a check against a real connected iPhone. When you confirm an unverified fact, capture the output as a test
 fixture and update the mark here.
 
 ## 1. Always go through `exec.ts`
@@ -42,7 +43,14 @@ xcrun devicectl list devices --quiet --json-output <tmpdir>/devices.json
 
 ### Device list shape **[verified]**
 
-Devices are in `result.devices[]`. Fields we use:
+Devices are in `result.devices[]`. **devicectl 651.32 marks `hardwareProperties`,
+`deviceProperties` and `connectionProperties` as deprecated** (a `_deprecationNotice` on each
+device) in favor of `properties.{connection,hardware,software,state}` **[verified on iPhone]**.
+Read `properties` first and fall back to the old fields; see `fieldsOf` in `devicectlParse.ts`.
+New-shape paths: `properties.state.name`, `properties.hardware.{udid,platform,reality,deviceType}`,
+`properties.software.osVersionNumber.stringValue`, `properties.connection.{pairingState,transportType}`.
+
+Old-shape fields we use:
 
 | Field | Meaning |
 | :--- | :--- |
@@ -54,7 +62,7 @@ Devices are in `result.devices[]`. Fields we use:
 | `deviceProperties.osVersionNumber` | For example `"26.5"`. |
 | `deviceProperties.ddiServicesAvailable` | Developer disk image services ready. |
 | `connectionProperties.pairingState` | `"paired"` when trusted. |
-| `connectionProperties.transportType` | Simulators report `"sameMachine"` **[verified]**. Physical devices report `"wired"` (USB) or `"localNetwork"` (Wi-Fi) **[unverified]**. |
+| `connectionProperties.transportType` | Simulators report `"sameMachine"` **[verified]**. Physical devices report `"wired"` over USB **[verified on iPhone]** and `"localNetwork"` over Wi-Fi **[unverified]**. |
 | `connectionProperties.tunnelState` | `"connected"` / `"disconnected"`; a physical device must be reachable to install. |
 
 Filter for the tool: `platform === "iOS"`, `reality === "physical"`,
@@ -76,8 +84,20 @@ xcrun devicectl device copy from              --device <udid> --domain-type syst
   subcommand is unknown, return "Screenshots need a newer Xcode" instead of a raw usage dump.
 - `info lockState` and `info files --domain-type systemCrashLogs` fail on simulators with
   CoreDevice error 1001 ("capability ... is not supported by this device") **[verified]**.
-  Their result shape on a physical iPhone is **[unverified]**; the parsers search tolerantly
-  (any boolean key containing "locked"; any array of objects with a path and a date).
+  On a physical iPhone **[verified on iPhone]**:
+  - `info lockState` returns `{ deviceIdentifier, passcodeRequired, unlockedSinceBoot }`.
+    `passcodeRequired` is `true` while the screen is locked and `false` once unlocked;
+    `unlockedSinceBoot` stays `true` either way.
+  - `info files --domain-type systemCrashLogs` lists every app's reports (hundreds of files):
+    `{ name, relativePath, metadata: { lastModDate, size, extendedAttributes }, resources }`.
+    **The date is nested in `metadata`**, with one-second resolution; break ties by name.
+  - iOS writes the `.ips` file about a second **after** the process dies. Reading "the newest
+    report" right after a crash returns the previous crash. Take the list of report paths
+    before relaunching and wait for a path that was not on it.
+  - Installing on a locked iPhone succeeds; launching fails with CoreDevice error 10002 whose
+    underlying error is `FBSOpenApplicationErrorDomain` code 7 (`BSErrorCodeDescription`
+    `"Locked"`). The "locked" text match in `mapDeviceError` turns it into "Unlock your iPhone
+    and retry."
 - Failure documents look like `{ info: { outcome: "failed" }, error: { code, domain,
   userInfo: { NSLocalizedDescription: { string } } } }`. Code 1000 means the device was not
   found **[verified]**.
@@ -93,7 +113,10 @@ xcrun devicectl device copy from              --device <udid> --domain-type syst
   - the newest `.ips` crash report: line 1 is a JSON header (`app_name`, `app_version`,
     `bundleID`), the rest is a JSON body with `exception`, `termination`, `faultingThread`,
     `threads[].frames[]` (`imageIndex`, `symbol`, `symbolLocation`) and `usedImages[]`
-    **[verified with a real iOS app crash]**.
+    **[verified with a real iOS app crash, also on iPhone]**. Image names can fill the whole
+    26-character column (`libswift_Concurrency.dylib`), so always put a space after the padding.
+  - On a physical iPhone, stdout and stderr lines of `--console` can arrive in either order
+    (the fatal error line sometimes comes before the last `print`) **[verified on iPhone]**.
 
 ## 3. `xcodebuild`
 
@@ -195,6 +218,6 @@ cleanup in `finally`, and a test using a captured fixture.
 - `-showBuildSettings -json` entries carry `PLATFORM_NAME` (`iphoneos`) and `PRODUCT_TYPE`
   (`com.apple.product-type.application`); use them to skip watch apps and App Clips
   **[verified]**.
-- The lock state key on a physical device is still **[unverified]**. Only exact keys are read
-  (`isLocked`, `locked`, `deviceIsLocked`, `passcodeRequired`); `unlockedSinceBoot` says nothing
-  about the current state. Capture a real document before trusting this.
+- The lock state key on a physical iPhone is `passcodeRequired` **[verified on iPhone]**. Only
+  exact keys are read (`isLocked`, `locked`, `deviceIsLocked`, `passcodeRequired`);
+  `unlockedSinceBoot` says nothing about the current state.

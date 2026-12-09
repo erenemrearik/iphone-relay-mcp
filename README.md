@@ -13,8 +13,9 @@
 
 </div>
 
-> **Status: pre-release.** All four tools work and are tested end to end against an iOS
-> Simulator. Testing on more physical iPhones and the npm release come next. Until then, run it
+> **Status: pre-release.** All four tools work and are tested end to end on a physical iPhone
+> 17 Pro (iOS 27.2.1, USB) and on an iOS Simulator. Wi-Fi connections and the npm release come
+> next. Until then, run it
 > from a clone ([see below](#run-from-a-clone)). Star or watch the repo to hear when it ships.
 
 An MCP server for Claude Code, Cursor, Codex and Windsurf. Your agent calls one tool, and
