@@ -7,6 +7,13 @@ export type RelayErrorKind =
   | "command_not_found"
   | "spawn_failed"
   | "image_failed"
+  | "no_device"
+  | "device_not_found"
+  | "device_locked"
+  | "device_unsupported"
+  | "device_command_failed"
+  | "build_failed"
+  | "app_not_found"
   | "lock_timeout"
   | "lock_aborted"
   | "lock_lost"
@@ -33,4 +40,13 @@ export function errorCode(value: unknown): string | undefined {
   }
   const { code } = value;
   return typeof code === "string" ? code : undefined;
+}
+
+/**
+ * The error to throw after an aborted command: the abort reason when it is a RelayError (for
+ * example `lock_lost` from the device lock), otherwise `fallback`.
+ */
+export function cancellationError(signal: AbortSignal | undefined, fallback: RelayError): RelayError {
+  const reason: unknown = signal?.reason;
+  return reason instanceof RelayError ? reason : fallback;
 }
