@@ -4,6 +4,7 @@
 
 **Stop choking your 8 GB Mac with iOS Simulators. Let your AI agents build, deploy, and visually verify directly on your physical iPhone.**
 
+[![npm](https://img.shields.io/npm/v/iphone-relay-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/iphone-relay-mcp)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![macOS](https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white)](#prerequisites)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -13,10 +14,9 @@
 
 </div>
 
-> **Status: pre-release.** All four tools work and are tested end to end on a physical iPhone
-> 17 Pro (iOS 27.2.1, USB) and on an iOS Simulator. Wi-Fi connections and the npm release come
-> next. Until then, run it
-> from a clone ([see below](#run-from-a-clone)). Star or watch the repo to hear when it ships.
+> Tested end to end on a physical iPhone 17 Pro (iOS 27.2.1, over USB) and an iOS Simulator,
+> with Xcode 27.2. Wi-Fi connections are supported by `devicectl` but not tested yet; reports
+> are welcome.
 
 An MCP server for Claude Code, Cursor, Codex and Windsurf. Your agent calls one tool, and
 the app is built with `xcodebuild`, installed and launched on your iPhone with
@@ -90,9 +90,6 @@ only npm dependencies are the MCP SDK and `zod`.
 - The project's signing set up once in Xcode (a team under Signing & Capabilities).
 
 ### Add it to your agent
-
-These commands work once the package is published to npm. Until then, use
-[Run from a clone](#run-from-a-clone).
 
 **Claude Code**
 
