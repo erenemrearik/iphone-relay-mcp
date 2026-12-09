@@ -1,0 +1,4 @@
+about to crash: fixture crash
+Launched application with dev.iphonerelay.SampleApp bundle identifier.
+Waiting for the application to terminate...
+App terminated due to signal 5.

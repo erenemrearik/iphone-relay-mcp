@@ -1,0 +1,13 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "destination": "file:///var/folders/xx/T/iphone-relay-abc/screen.png",
+    "deviceIdentifier": "33333333-3333-4333-8333-333333333333",
+    "displayUniqueID": "PurpleMain",
+    "height": 2622,
+    "imageFormat": "png",
+    "width": 1206
+  }
+}

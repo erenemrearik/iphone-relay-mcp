@@ -1,0 +1,14 @@
+{
+  "info": {
+    "outcome": "failed"
+  },
+  "error": {
+    "code": 1001,
+    "domain": "com.apple.dt.CoreDeviceError",
+    "userInfo": {
+      "NSLocalizedDescription": {
+        "string": "The capability “Get Lock State” is not supported by this device."
+      }
+    }
+  }
+}

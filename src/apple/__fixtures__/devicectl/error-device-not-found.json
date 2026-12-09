@@ -1,0 +1,14 @@
+{
+  "info": {
+    "outcome": "failed"
+  },
+  "error": {
+    "code": 1000,
+    "domain": "com.apple.dt.CoreDeviceError",
+    "userInfo": {
+      "NSLocalizedDescription": {
+        "string": "The specified device was not found. (Name: 00000000-NOPE)"
+      }
+    }
+  }
+}

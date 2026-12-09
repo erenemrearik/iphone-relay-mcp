@@ -1,0 +1,32 @@
+{
+  "_note": "Synthetic: built from the real simulator fixture's shape. transportType values for physical devices ('wired', 'localNetwork') are unverified until captured from a real iPhone.",
+  "info": { "outcome": "success", "jsonVersion": 5, "version": "651.32" },
+  "result": {
+    "devices": [
+      {
+        "identifier": "44444444-4444-4444-8444-444444444444",
+        "connectionProperties": { "pairingState": "paired", "transportType": "wired", "tunnelState": "connected" },
+        "deviceProperties": { "name": "Test iPhone USB", "osVersionNumber": "26.1", "ddiServicesAvailable": true },
+        "hardwareProperties": { "deviceType": "iPhone", "platform": "iOS", "reality": "physical", "udid": "00008110-000A11112222801E" }
+      },
+      {
+        "identifier": "55555555-5555-4555-8555-555555555555",
+        "connectionProperties": { "pairingState": "paired", "transportType": "localNetwork", "tunnelState": "connected" },
+        "deviceProperties": { "name": "Test iPhone WiFi", "osVersionNumber": "26.2", "ddiServicesAvailable": true },
+        "hardwareProperties": { "deviceType": "iPhone", "platform": "iOS", "reality": "physical", "udid": "00008120-000B33334444802E" }
+      },
+      {
+        "identifier": "66666666-6666-4666-8666-666666666666",
+        "connectionProperties": { "pairingState": "unpaired", "transportType": "wired", "tunnelState": "disconnected" },
+        "deviceProperties": { "name": "Untrusted iPhone", "osVersionNumber": "26.2" },
+        "hardwareProperties": { "deviceType": "iPhone", "platform": "iOS", "reality": "physical", "udid": "00008130-000C55556666803E" }
+      },
+      {
+        "identifier": "77777777-7777-4777-8777-777777777777",
+        "connectionProperties": { "pairingState": "paired", "transportType": "wired", "tunnelState": "connected" },
+        "deviceProperties": { "name": "Test iPad", "osVersionNumber": "26.1" },
+        "hardwareProperties": { "deviceType": "iPad", "platform": "iOS", "reality": "physical", "udid": "00008140-000D77778888804E" }
+      }
+    ]
+  }
+}

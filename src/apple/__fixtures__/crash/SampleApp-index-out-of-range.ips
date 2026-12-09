@@ -1,0 +1,224 @@
+{"app_name":"SampleApp","timestamp":"2026-12-09 16:03:41.00 +0300","app_version":"1.0","build_version":"1","bundleID":"dev.iphonerelay.SampleApp","bug_type":"309","os_version":"iPhone OS 26.5 (23F77)","name":"SampleApp","incident_id":"00000000-0000-4000-8000-000000000001"}
+{
+  "procName": "SampleApp",
+  "procPath": "/private/var/containers/Bundle/Application/00000000-0000-4000-8000-000000000002/SampleApp.app/SampleApp",
+  "bundleInfo": {
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleVersion": "1",
+    "CFBundleIdentifier": "dev.iphonerelay.SampleApp"
+  },
+  "osVersion": {
+    "train": "iPhone OS 26.5",
+    "build": "23F77",
+    "releaseType": "User"
+  },
+  "exception": {
+    "codes": "0x0000000000000001, 0x000000019827294c",
+    "rawCodes": [
+      1,
+      6847670604
+    ],
+    "type": "EXC_BREAKPOINT",
+    "signal": "SIGTRAP"
+  },
+  "termination": {
+    "flags": 0,
+    "code": 5,
+    "namespace": "SIGNAL",
+    "indicator": "Trace/BPT trap: 5",
+    "byProc": "exc handler",
+    "byPid": 88721
+  },
+  "asi": null,
+  "faultingThread": 0,
+  "threads": [
+    {
+      "triggered": true,
+      "id": 3465944,
+      "queue": "com.apple.main-thread",
+      "frames": [
+        {
+          "imageOffset": 1055052,
+          "symbol": "closure #1 in closure #1 in _assertionFailure(_:_:file:line:flags:)",
+          "symbolLocation": 460,
+          "imageIndex": 8
+        },
+        {
+          "imageOffset": 1053884,
+          "symbol": "_assertionFailure(_:_:file:line:flags:)",
+          "symbolLocation": 236,
+          "imageIndex": 8
+        },
+        {
+          "imageOffset": 957140,
+          "symbol": "Array._checkSubscript(_:wasNativeTypeChecked:)",
+          "symbolLocation": 152,
+          "imageIndex": 8
+        },
+        {
+          "imageOffset": 959252,
+          "symbol": "Array.subscript.getter",
+          "symbolLocation": 84,
+          "imageIndex": 8
+        },
+        {
+          "imageOffset": 5204,
+          "sourceLine": 17,
+          "sourceFile": "SampleApp.swift",
+          "symbol": "static CrashTrigger.fire(reason:)",
+          "imageIndex": 2,
+          "symbolLocation": 468
+        },
+        {
+          "imageOffset": 4704,
+          "sourceLine": 8,
+          "sourceFile": "SampleApp.swift",
+          "symbol": "closure #1 in closure #1 in SampleApp.body.getter",
+          "imageIndex": 2,
+          "symbolLocation": 168
+        },
+        {
+          "imageOffset": 3685832,
+          "symbol": "<deduplicated_symbol>",
+          "symbolLocation": 20,
+          "imageIndex": 9
+        },
+        {
+          "imageOffset": 3685832,
+          "symbol": "<deduplicated_symbol>",
+          "symbolLocation": 20,
+          "imageIndex": 9
+        },
+        {
+          "imageOffset": 4527008,
+          "symbol": "static Update.dispatchActions()",
+          "symbolLocation": 1492,
+          "imageIndex": 9
+        },
+        {
+          "imageOffset": 11557828,
+          "symbol": "closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)",
+          "symbolLocation": 716,
+          "imageIndex": 9
+        },
+        {
+          "imageOffset": 11551424,
+          "symbol": "ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)",
+          "symbolLocation": 460,
+          "imageIndex": 9
+        },
+        {
+          "imageOffset": 1360464,
+          "imageIndex": 10
+        },
+        {
+          "imageOffset": 14035596,
+          "symbol": "_UIHostingView.layoutSubviews()",
+          "symbolLocation": 80,
+          "imageIndex": 11
+        },
+        {
+          "imageOffset": 14035648,
+          "symbol": "@objc _UIHostingView.layoutSubviews()",
+          "symbolLocation": 32,
+          "imageIndex": 11
+        },
+        {
+          "imageOffset": 3951988,
+          "imageIndex": 10
+        }
+      ]
+    },
+    {
+      "id": 3465956,
+      "frames": []
+    }
+  ],
+  "usedImages": [
+    {
+      "name": "SampleApp",
+      "arch": "arm64",
+      "base": 4332978176
+    },
+    {
+      "name": "dyld_sim",
+      "arch": "arm64",
+      "base": 4335665152
+    },
+    {
+      "name": "SampleApp.debug.dylib",
+      "arch": "arm64",
+      "base": 4333125632
+    },
+    {
+      "name": "libsystem_platform.dylib",
+      "arch": "arm64",
+      "base": 4333207552
+    },
+    {
+      "name": "libsystem_kernel.dylib",
+      "arch": "arm64",
+      "base": 4335026176
+    },
+    {
+      "name": "libsystem_pthread.dylib",
+      "arch": "arm64",
+      "base": 4337139712
+    },
+    {
+      "name": "libobjc-trampolines.dylib",
+      "arch": "arm64",
+      "base": 4336975872
+    },
+    {
+      "name": "dyld",
+      "arch": "arm64e",
+      "base": 4333535232
+    },
+    {
+      "name": "libswiftCore.dylib",
+      "arch": "arm64",
+      "base": 6846615552
+    },
+    {
+      "name": "SwiftUICore",
+      "arch": "arm64",
+      "base": 7844110336
+    },
+    {
+      "name": "UIKitCore",
+      "arch": "arm64",
+      "base": 6528995328
+    },
+    {
+      "name": "SwiftUI",
+      "arch": "arm64",
+      "base": 7825596416
+    },
+    {
+      "name": "QuartzCore",
+      "arch": "arm64",
+      "base": 6658277376
+    },
+    {
+      "name": "CoreFoundation",
+      "arch": "arm64",
+      "base": 6446182400
+    },
+    {
+      "name": "GraphicsServices",
+      "arch": "arm64",
+      "base": 6764720128
+    },
+    {
+      "name": null,
+      "arch": null,
+      "base": 0
+    },
+    {
+      "name": "Foundation",
+      "arch": "arm64",
+      "base": 6451101696
+    }
+  ]
+}

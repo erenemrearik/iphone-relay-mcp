@@ -1,0 +1,34 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "deviceIdentifier": "33333333-3333-4333-8333-333333333333",
+    "launchOptions": {
+      "activatedWhenStarted": true,
+      "arguments": [],
+      "environmentVariables": {
+        "TERM": "vt100"
+      },
+      "platformSpecificOptions": {},
+      "startStopped": false,
+      "terminateExistingInstances": true,
+      "user": {
+        "active": true
+      }
+    },
+    "process": {
+      "auditToken": [
+        501,
+        501,
+        20,
+        501,
+        20,
+        87897,
+        100039,
+        231221
+      ],
+      "processIdentifier": 87897
+    }
+  }
+}

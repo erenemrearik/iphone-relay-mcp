@@ -1,0 +1,9 @@
+ERROR: The application failed to launch. (com.apple.dt.CoreDeviceError error 10002 (0x2712))
+       BundleIdentifier = dev.iphonerelay.NotInstalled
+       NSLocalizedFailureReason = The requested application dev.iphonerelay.NotInstalled is not installed.
+       NSLocalizedRecoverySuggestion = Provide a valid bundle identifier.
+       ----------------------------------------
+           The operation couldn?t be completed. (OSStatus error -10814.) (NSOSStatusErrorDomain error -10814 (0xFFFFD5C2))
+           _LSLine = 1973
+           _LSFile = LSBindingEvaluator.mm
+           _LSFunction = runEvaluator

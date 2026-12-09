@@ -1,0 +1,43 @@
+{
+  "error": {
+    "code": 10002,
+    "domain": "com.apple.dt.CoreDeviceError",
+    "userInfo": {
+      "BundleIdentifier": {
+        "string": "dev.iphonerelay.NotInstalled"
+      },
+      "NSLocalizedDescription": {
+        "string": "The application failed to launch."
+      },
+      "NSLocalizedFailureReason": {
+        "string": "The requested application dev.iphonerelay.NotInstalled is not installed."
+      },
+      "NSLocalizedRecoverySuggestion": {
+        "string": "Provide a valid bundle identifier."
+      },
+      "NSUnderlyingError": {
+        "error": {
+          "code": -10814,
+          "domain": "NSOSStatusErrorDomain",
+          "userInfo": {
+            "_LSFile": {
+              "string": "LSBindingEvaluator.mm"
+            },
+            "_LSFunction": {
+              "string": "runEvaluator"
+            },
+            "_LSLine": {
+              "int": 1973
+            }
+          }
+        }
+      }
+    }
+  },
+  "errorSignature": "(com.apple.dt.CoreDeviceError 10002 (NSOSStatusErrorDomain -10814))",
+  "info": {
+    "commandType": "devicectl.device.process.launch",
+    "outcome": "failed",
+    "version": "651.32"
+  }
+}
