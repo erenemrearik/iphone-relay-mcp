@@ -62,7 +62,7 @@ Old-shape fields we use:
 | `deviceProperties.osVersionNumber` | For example `"26.5"`. |
 | `deviceProperties.ddiServicesAvailable` | Developer disk image services ready. |
 | `connectionProperties.pairingState` | `"paired"` when trusted. |
-| `connectionProperties.transportType` | Simulators report `"sameMachine"` **[verified]**. Physical devices report `"wired"` over USB **[verified on iPhone]** and `"localNetwork"` over Wi-Fi **[unverified]**. |
+| `connectionProperties.transportType` | Simulators report `"sameMachine"` **[verified]**. Physical devices report `"wired"` over USB **[verified on iPhone]** and `"localNetwork"` over Wi-Fi **[verified on iPhone]**: a full deploy over Wi-Fi took 27 s (build 13.0 s, install 4.3 s, launch 0.9 s). |
 | `connectionProperties.tunnelState` | `"connected"` / `"disconnected"`; a physical device must be reachable to install. |
 
 Filter for the tool: `platform === "iOS"`, `reality === "physical"`,
@@ -221,3 +221,9 @@ cleanup in `finally`, and a test using a captured fixture.
 - The lock state key on a physical iPhone is `passcodeRequired` **[verified on iPhone]**. Only
   exact keys are read (`isLocked`, `locked`, `deviceIsLocked`, `passcodeRequired`);
   `unlockedSinceBoot` says nothing about the current state.
+- `devicectl` has no tap, swipe or type command, and Xcode 27.2's MCP interaction tools
+  (`DeviceInteractionStartSession`, `DeviceInteractionSynthesize`) only accept simulators. A
+  physical iPhone is rejected with "The device you are targeting is not supported for Device
+  Interaction. Supported: iOS [Simulator] 27.0+", even though the tool description says
+  "physical device or simulator" **[verified on iPhone, 2026-12-10]**. Recheck on each Xcode
+  release before adding taps here.

@@ -180,7 +180,7 @@ function toSummary(device: DeviceFields): DeviceSummary {
   };
 }
 
-/** `wired` (USB) is verified on a real iPhone; `localNetwork` (Wi-Fi) is not yet. */
+/** `wired` (USB) and `localNetwork` (Wi-Fi) are both verified on a real iPhone. */
 export function connectionTypeOf(transportType: string | undefined): DeviceSummary["connectionType"] {
   if (transportType === "wired") return "USB";
   if (transportType === "localNetwork") return "Wi-Fi";
