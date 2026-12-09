@@ -29,8 +29,34 @@ const envelopeSchema = z.object({
     .optional(),
 });
 
+/**
+ * Xcode 27's devicectl marks connectionProperties, deviceProperties and hardwareProperties as
+ * deprecated in favor of `properties` (connection, hardware, software, state). Both are read;
+ * `properties` wins, so the server keeps working once the old fields are removed.
+ */
+const propertiesSchema = z
+  .object({
+    connection: z.object({ pairingState: z.string().optional(), transportType: z.string().optional() }).passthrough().default({}),
+    hardware: z
+      .object({
+        deviceType: z.string().optional(),
+        platform: z.string().optional(),
+        reality: z.string().optional(),
+        udid: z.string().optional(),
+      })
+      .passthrough()
+      .default({}),
+    software: z
+      .object({ osVersionNumber: z.object({ stringValue: z.string().optional() }).passthrough().optional() })
+      .passthrough()
+      .default({}),
+    state: z.object({ name: z.string().optional() }).passthrough().default({}),
+  })
+  .passthrough();
+
 const deviceSchema = z.object({
   identifier: z.string().optional(),
+  properties: propertiesSchema.optional(),
   connectionProperties: z
     .object({
       pairingState: z.string().optional(),
@@ -55,6 +81,32 @@ const deviceSchema = z.object({
 });
 
 type RawDevice = z.infer<typeof deviceSchema>;
+
+/** The fields the server uses, from whichever shape devicectl returned. */
+interface DeviceFields {
+  readonly name: string | undefined;
+  readonly udid: string | undefined;
+  readonly osVersion: string | undefined;
+  readonly deviceType: string | undefined;
+  readonly platform: string | undefined;
+  readonly reality: string | undefined;
+  readonly pairingState: string | undefined;
+  readonly transportType: string | undefined;
+}
+
+function fieldsOf(device: RawDevice): DeviceFields {
+  const next = device.properties;
+  return {
+    name: next?.state.name ?? device.deviceProperties.name,
+    udid: next?.hardware.udid ?? device.hardwareProperties.udid,
+    osVersion: next?.software.osVersionNumber?.stringValue ?? device.deviceProperties.osVersionNumber,
+    deviceType: next?.hardware.deviceType ?? device.hardwareProperties.deviceType,
+    platform: next?.hardware.platform ?? device.hardwareProperties.platform,
+    reality: next?.hardware.reality ?? device.hardwareProperties.reality,
+    pairingState: next?.connection.pairingState ?? device.connectionProperties.pairingState,
+    transportType: next?.connection.transportType ?? device.connectionProperties.transportType,
+  };
+}
 
 const DEVICE_NOT_FOUND = 1000;
 const CAPABILITY_UNSUPPORTED = 1001;
@@ -103,33 +155,32 @@ export function parsePhysicalDevices(result: unknown, options: { readonly includ
   return devices.data.devices
     .map((raw) => deviceSchema.safeParse(raw))
     .filter((parsed) => parsed.success)
-    .map((parsed) => parsed.data)
+    .map((parsed) => fieldsOf(parsed.data))
     .filter((device) => isUsableDevice(device, options.includeSimulators === true))
     .map(toSummary);
 }
 
-function isUsableDevice(device: RawDevice, includeSimulators: boolean): boolean {
-  const hardware = device.hardwareProperties;
+function isUsableDevice(device: DeviceFields, includeSimulators: boolean): boolean {
   return (
-    hardware.platform === "iOS" &&
-    (hardware.reality === "physical" || (includeSimulators && hardware.reality === "simulated")) &&
-    device.connectionProperties.pairingState === "paired" &&
-    typeof hardware.udid === "string"
+    device.platform === "iOS" &&
+    (device.reality === "physical" || (includeSimulators && device.reality === "simulated")) &&
+    device.pairingState === "paired" &&
+    typeof device.udid === "string"
   );
 }
 
-function toSummary(device: RawDevice): DeviceSummary {
+function toSummary(device: DeviceFields): DeviceSummary {
   return {
-    name: device.deviceProperties.name ?? "Unnamed device",
-    udid: device.hardwareProperties.udid ?? "",
-    iosVersion: device.deviceProperties.osVersionNumber ?? "unknown",
-    deviceType: device.hardwareProperties.deviceType ?? "unknown",
-    connectionType: connectionTypeOf(device.connectionProperties.transportType),
+    name: device.name ?? "Unnamed device",
+    udid: device.udid ?? "",
+    iosVersion: device.osVersion ?? "unknown",
+    deviceType: device.deviceType ?? "unknown",
+    connectionType: connectionTypeOf(device.transportType),
     isLocked: null,
   };
 }
 
-/** `wired` and `localNetwork` are unverified on a real device; anything else is "unknown". */
+/** `wired` (USB) is verified on a real iPhone; `localNetwork` (Wi-Fi) is not yet. */
 export function connectionTypeOf(transportType: string | undefined): DeviceSummary["connectionType"] {
   if (transportType === "wired") return "USB";
   if (transportType === "localNetwork") return "Wi-Fi";

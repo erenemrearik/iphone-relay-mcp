@@ -72,6 +72,22 @@ describe("devicectl parsing", () => {
     );
   });
 
+  test("reads a real iPhone 17 Pro on iOS 27 connected by USB", () => {
+    const devices = parsePhysicalDevices(unwrapResult(json("devicectl/list-devices.physical.json"), "Listing devices"));
+
+    assert.deepEqual(devices, [
+      { name: "Test iPhone", udid: "00008150-000A11112222801E", iosVersion: "27.2.1", deviceType: "iPhone", connectionType: "USB", isLocked: null },
+    ]);
+  });
+
+  test("reads devices from the newer properties block once the deprecated fields are gone", () => {
+    const devices = parsePhysicalDevices(unwrapResult(json("devicectl/list-devices.properties-only.derived.json"), "Listing devices"));
+
+    assert.deepEqual(devices, [
+      { name: "Test iPhone", udid: "00008150-000A11112222801E", iosVersion: "27.2.1", deviceType: "iPhone", connectionType: "USB", isLocked: null },
+    ]);
+  });
+
   test("reads the lock state of a real iPhone while locked and unlocked", () => {
     assert.equal(parseLockState(unwrapResult(json("devicectl/lock-state-locked.physical.json"), "Reading the lock state")), true);
     assert.equal(parseLockState(unwrapResult(json("devicectl/lock-state-unlocked.physical.json"), "Reading the lock state")), false);

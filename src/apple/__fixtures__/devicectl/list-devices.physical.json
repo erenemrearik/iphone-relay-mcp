@@ -1,0 +1,208 @@
+{
+  "info": {
+    "commandType": "devicectl.list.devices",
+    "outcome": "success",
+    "version": "651.32"
+  },
+  "result": {
+    "devices": [
+      {
+        "_deprecationNotice": {
+          "deprecatedFields": [
+            "hardwareProperties",
+            "deviceProperties",
+            "connectionProperties"
+          ],
+          "message": "The 'hardwareProperties', 'deviceProperties', 'connectionProperties' fields are deprecated and will be removed in a future release. Use the 'properties' dictionary instead.",
+          "replacement": "properties"
+        },
+        "connectionProperties": {
+          "authenticationType": "manualPairing",
+          "isMobileDeviceOnly": false,
+          "lastConnectionDate": "2026-12-09T14:13:00.000Z",
+          "localHostnames": [
+            "Test iPhone.coredevice.local",
+            "AAAAAAAA-2222-4222-8222-222222222222.coredevice.local",
+            "00008150-000A11112222801E.coredevice.local"
+          ],
+          "pairingState": "paired",
+          "potentialHostnames": [
+            "Test iPhone.coredevice.local",
+            "AAAAAAAA-2222-4222-8222-222222222222.coredevice.local",
+            "00008150-000A11112222801E.coredevice.local"
+          ],
+          "transportType": "wired",
+          "tunnelIPAddress": "fd00::1",
+          "tunnelState": "connected",
+          "tunnelTransportProtocol": "tcp"
+        },
+        "deviceProperties": {
+          "bootState": "booted",
+          "bootedFromSnapshot": true,
+          "bootedSnapshotName": "com.apple.os.update-EEC2553F1B2CF5677FF1E74979A665FA1A1072EB534813FF9C1B27DD5FD2714A",
+          "ddiServicesAvailable": true,
+          "developerModeStatus": "enabled",
+          "hasInternalOSBuild": false,
+          "name": "Test iPhone",
+          "osBuildUpdate": "24B156",
+          "osVersionNumber": "27.2.1",
+          "rootFileSystemIsWritable": false,
+          "screenViewingURL": "devices://device/open?id=AAAAAAAA-2222-4222-8222-222222222222",
+          "supportsCheckedAllocations": true
+        },
+        "hardwareProperties": {
+          "cpuType": {
+            "name": "arm64e",
+            "subType": -2147483646,
+            "type": 16777228
+          },
+          "deviceType": "iPhone",
+          "ecid": 1234567890123456,
+          "hardwareModel": "V53AP",
+          "internalStorageCapacity": 512000000000,
+          "isProductionFused": true,
+          "marketingName": "iPhone 17 Pro",
+          "platform": "iOS",
+          "productType": "iPhone18,1",
+          "reality": "physical",
+          "serialNumber": "SERIAL0000",
+          "supportedCPUTypes": [
+            {
+              "name": "arm64e",
+              "subType": -2147483646,
+              "type": 16777228
+            },
+            {
+              "name": "arm64",
+              "subType": 0,
+              "type": 16777228
+            }
+          ],
+          "supportedDeviceFamilies": [
+            1
+          ],
+          "thinningProductType": "iPhone18,1",
+          "udid": "00008150-000A11112222801E"
+        },
+        "identifier": "AAAAAAAA-2222-4222-8222-222222222222",
+        "properties": {
+          "connection": {
+            "authenticationType": "manualPairing",
+            "lastConnectionDate": 818518380,
+            "pairingState": "paired",
+            "screenViewingURL": {
+              "relative": "devices://device/open?id=AAAAAAAA-2222-4222-8222-222222222222"
+            },
+            "state": "connected",
+            "transportType": "wired",
+            "tunnelIPAddressString": "fd00::1",
+            "tunnelTransportProtocol": "tcp"
+          },
+          "hardware": {
+            "cpuCount": {
+              "logicalCores": 6,
+              "packages": 1,
+              "physicalCores": 6
+            },
+            "cpuType": {
+              "subtype": 18446744071562067970,
+              "type": 16777228
+            },
+            "deviceType": "iPhone",
+            "ecid": 1234567890123456,
+            "hasActionButton": true,
+            "internalStorageCapacity": 512000000000,
+            "marketingName": "iPhone 17 Pro",
+            "platform": "iOS",
+            "productType": "iPhone18,1",
+            "reality": "physical",
+            "serialNumber": "SERIAL0000",
+            "supportedBiometrics": [
+              "faceID"
+            ],
+            "supportedCPUTypes": [
+              {
+                "subtype": 18446744071562067970,
+                "type": 16777228
+              },
+              {
+                "subtype": 0,
+                "type": 16777228
+              }
+            ],
+            "supportedDeviceFamilies": [
+              1
+            ],
+            "supportsSiri": true,
+            "thinningProductType": "iPhone18,1",
+            "udid": "00008150-000A11112222801E"
+          },
+          "software": {
+            "osBuildVersions": {
+              "buildVersion": {
+                "majorLetterComponent": "B",
+                "majorNumberComponent": 24,
+                "name": "24B156",
+                "revisionVersion": {
+                  "components": [
+                    24,
+                    2,
+                    156,
+                    0,
+                    0
+                  ],
+                  "originalComponentsCount": 5,
+                  "stringValue": "24.2.156.0.0"
+                },
+                "trainProgram": "iOS",
+                "updateNumberComponent": 156
+              },
+              "supplementalBuildVersion": {
+                "majorLetterComponent": "B",
+                "majorNumberComponent": 24,
+                "name": "24B156",
+                "revisionVersion": {
+                  "components": [
+                    24,
+                    2,
+                    156,
+                    0,
+                    0
+                  ],
+                  "originalComponentsCount": 5,
+                  "stringValue": "24.2.156.0.0"
+                },
+                "trainProgram": "iOS",
+                "updateNumberComponent": 156
+              }
+            },
+            "osVersionNumber": {
+              "components": [
+                27,
+                2,
+                1,
+                0,
+                0
+              ],
+              "originalComponentsCount": 3,
+              "stringValue": "27.2.1"
+            },
+            "supportsCheckedAllocations": true
+          },
+          "state": {
+            "bootState": "booted",
+            "developerModeStatus": {
+              "enabled": {
+                "mode": 1
+              }
+            },
+            "name": "Test iPhone",
+            "preparednessState": 7
+          }
+        },
+        "propertyDisplayNames": null,
+        "visibilityClass": "default"
+      }
+    ]
+  }
+}
