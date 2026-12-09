@@ -4,6 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { LockManager } from "../queue/lockManager.ts";
+import { createContext } from "../tools/context.ts";
+import { deployAndVerify } from "../tools/deployAndVerify.ts";
+import { getDeviceLogs } from "../tools/getDeviceLogs.ts";
 import { run } from "../utils/exec.ts";
 import { shrinkToJpeg } from "../utils/imageShrink.ts";
 import { Devicectl } from "./devicectl.ts";
@@ -56,5 +60,31 @@ describe("simulator pipeline", { skip: !ENABLED && "set IPHONE_RELAY_INTEGRATION
     assert.ok(size.width > 0 && size.height > size.width);
     const image = await shrinkToJpeg(png);
     assert.equal(image.width, 512);
+  });
+
+  test("runs deploy_and_verify and get_device_logs end to end", { timeout: 10 * 60_000 }, async (context) => {
+    if (udid === null) {
+      context.skip("no booted simulator");
+      return;
+    }
+    const tools = createContext(new LockManager({ dir: join(dir, "relay-home") }), { includeSimulators: true });
+    const request = { signal: new AbortController().signal };
+
+    const deployed = await deployAndVerify(tools)(
+      { projectPath: SAMPLE_PROJECT, scheme: "SampleApp", deviceId: udid, waitSeconds: 1, takeScreenshot: true },
+      request,
+    );
+    const logs = await getDeviceLogs(tools)(
+      { bundleId: "dev.iphonerelay.SampleApp", deviceId: udid, source: "console", seconds: 2, lines: 20 },
+      request,
+    );
+
+    const text = deployed.content[0]?.type === "text" ? deployed.content[0].text : "";
+    assert.equal(deployed.isError, undefined, text);
+    assert.match(text, /^Deployed SampleApp to /);
+    const image = deployed.content.find((part) => part.type === "image");
+    assert.ok(image !== undefined && image.type === "image" && image.data.length > 1000);
+    assert.equal(logs.isError, undefined, JSON.stringify(logs.content));
+    assert.equal((await new LockManager({ dir: join(dir, "relay-home") }).status()).state, "idle");
   });
 });
