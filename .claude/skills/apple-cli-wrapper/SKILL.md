@@ -72,6 +72,7 @@ Filter for the tool: `platform === "iOS"`, `reality === "physical"`,
 
 ```text
 xcrun devicectl device info lockState         --device <udid> --json-output <file>
+xcrun devicectl device info processes         --device <udid> --filter "processIdentifier == <pid>" --json-output <file>
 xcrun devicectl device install app            --device <udid> <path/to/App.app>
 xcrun devicectl device process launch         --device <udid> --terminate-existing <bundleId>
 xcrun devicectl device capture screenshot     --device <udid> --destination <file.png>
@@ -94,6 +95,11 @@ xcrun devicectl device copy from              --device <udid> --domain-type syst
   - iOS writes the `.ips` file about a second **after** the process dies. Reading "the newest
     report" right after a crash returns the previous crash. Take the list of report paths
     before relaunching and wait for a path that was not on it.
+  - `info processes --filter "processIdentifier == <pid>"` runs the NSPredicate on the device
+    and returns `{ deviceIdentifier, runningProcesses: [{ executable, processIdentifier }] }`,
+    an empty array once the process is gone. About 0.7 s over Wi-Fi, versus 590 entries
+    unfiltered. `deploy_and_verify` uses it to spot a crash during the wait **[verified on
+    iPhone, 2026-12-10]**.
   - Installing on a locked iPhone succeeds; launching fails with CoreDevice error 10002 whose
     underlying error is `FBSOpenApplicationErrorDomain` code 7 (`BSErrorCodeDescription`
     `"Locked"`). The "locked" text match in `mapDeviceError` turns it into "Unlock your iPhone
