@@ -56,15 +56,17 @@ export interface CrashReport {
  */
 export class Devicectl {
   readonly #run: Runner;
+  readonly #includeSimulators: boolean;
 
-  constructor(options: { readonly run?: Runner } = {}) {
+  constructor(options: { readonly run?: Runner; readonly includeSimulators?: boolean } = {}) {
     this.#run = options.run ?? run;
+    this.#includeSimulators = options.includeSimulators === true;
   }
 
-  /** Paired physical iPhones and iPads; simulators are never returned. */
+  /** Paired physical iPhones and iPads. Simulators only with `includeSimulators` (tests). */
   async listDevices(options: CallOptions = {}): Promise<DeviceSummary[]> {
     const result = await this.#call(["list", "devices"], "Listing devices", QUERY_TIMEOUT_MS, options.signal);
-    const devices = parsePhysicalDevices(result);
+    const devices = parsePhysicalDevices(result, { includeSimulators: this.#includeSimulators });
     // A device that cannot report its lock state is still listed, as "unknown". A cancel is not.
     const lockStateOrNull = (udid: string): Promise<boolean | null> =>
       this.lockState(udid, options).catch((error: unknown) => {

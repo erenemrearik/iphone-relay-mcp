@@ -93,23 +93,26 @@ export function mapDeviceError(code: number | undefined, description: string, st
   return new RelayError("device_command_failed", `${step} failed: ${description || "unknown devicectl error"}`);
 }
 
-/** Physical, paired iPhones and iPads. Xcode 27 also lists simulators, which are dropped here. */
-export function parsePhysicalDevices(result: unknown): DeviceSummary[] {
+/**
+ * Physical, paired iPhones and iPads. Xcode 27 also lists simulators, which are dropped unless
+ * `includeSimulators` is set (only the opt-in integration test does that).
+ */
+export function parsePhysicalDevices(result: unknown, options: { readonly includeSimulators?: boolean } = {}): DeviceSummary[] {
   const devices = z.object({ devices: z.array(z.unknown()) }).safeParse(result);
   if (!devices.success) return [];
   return devices.data.devices
     .map((raw) => deviceSchema.safeParse(raw))
     .filter((parsed) => parsed.success)
     .map((parsed) => parsed.data)
-    .filter(isUsablePhysicalDevice)
+    .filter((device) => isUsableDevice(device, options.includeSimulators === true))
     .map(toSummary);
 }
 
-function isUsablePhysicalDevice(device: RawDevice): boolean {
+function isUsableDevice(device: RawDevice, includeSimulators: boolean): boolean {
   const hardware = device.hardwareProperties;
   return (
     hardware.platform === "iOS" &&
-    hardware.reality === "physical" &&
+    (hardware.reality === "physical" || (includeSimulators && hardware.reality === "simulated")) &&
     device.connectionProperties.pairingState === "paired" &&
     typeof hardware.udid === "string"
   );
