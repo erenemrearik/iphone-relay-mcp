@@ -435,6 +435,19 @@ describe("Devicectl client", () => {
     assert.equal(report?.path, "SampleApp-2026-12-09-160341.ips");
     assert.equal(report?.text, ips);
     assert.equal(await client.latestCrashReport("00008110-000A11112222801E", "Missing"), null);
+    assert.equal(
+      await client.latestCrashReport("00008110-000A11112222801E", "SampleApp", { excluding: new Set(["SampleApp-2026-12-09-160341.ips"]) }),
+      null,
+    );
+    assert.deepEqual(await client.crashReportPaths("00008110-000A11112222801E", "SampleApp"), new Set(["SampleApp-2026-12-09-160341.ips"]));
   });
 
+  test("reads the crash file listing of a real iPhone", () => {
+    const files = parseCrashFiles(unwrapResult(json("devicectl/crash-files.physical.json"), "Listing crash reports"));
+
+    assert.deepEqual(
+      files.filter((f) => f.path.startsWith("SampleApp-")).map((f) => f.path),
+      ["SampleApp-2026-12-09-172408.ips", "SampleApp-2026-12-09-172405.ips"],
+    );
+  });
 });

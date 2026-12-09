@@ -226,15 +226,17 @@ export interface CrashFile {
 }
 
 /**
- * Crash log listing is unsupported on simulators, so its shape is unverified. Accepts any array
- * of objects carrying a path-like string and a date, and keeps `.ips` files only.
+ * Reads `devicectl device info files --domain-type systemCrashLogs`. On a real iPhone (iOS 27)
+ * each file is `{ name, relativePath, metadata: { lastModDate } }`; other path and date keys are
+ * accepted too. Keeps `.ips` files, newest first. Dates have one-second resolution, so ties are
+ * broken by the file name, which ends in the crash time.
  */
 export function parseCrashFiles(result: unknown): CrashFile[] {
   const files = findObjectArray(result);
   return files
-    .map((file) => ({ path: firstString(file, ["relativePath", "path", "name"]), modifiedAt: firstDate(file) }))
+    .map((file) => ({ path: firstString(file, ["relativePath", "path", "name"]), modifiedAt: fileDate(file) }))
     .filter((file): file is CrashFile => file.path !== null && file.path.endsWith(".ips"))
-    .sort((a, b) => b.modifiedAt - a.modifiedAt);
+    .sort((a, b) => b.modifiedAt - a.modifiedAt || b.path.localeCompare(a.path));
 }
 
 function findObjectArray(value: unknown): Record<string, unknown>[] {
@@ -255,6 +257,12 @@ function firstString(record: Record<string, unknown>, keys: readonly string[]): 
     if (typeof value === "string" && value !== "") return value;
   }
   return null;
+}
+
+function fileDate(file: Record<string, unknown>): number {
+  const metadata = file["metadata"];
+  const nested = typeof metadata === "object" && metadata !== null ? firstDate(metadata as Record<string, unknown>) : 0;
+  return nested || firstDate(file);
 }
 
 function firstDate(record: Record<string, unknown>): number {

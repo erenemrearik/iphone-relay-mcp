@@ -11,6 +11,7 @@ import {
   parsePhysicalDevices,
   unwrapResult,
   type DeviceSummary,
+  type CrashFile,
 } from "./devicectlParse.ts";
 import { filterConsoleLines } from "./deviceLogs.ts";
 
@@ -24,6 +25,7 @@ const CONSOLE_GRACE_MS = 30_000;
 const MAX_CONSOLE_BUFFER_LINES = 5_000;
 const MAX_CONSOLE_SECONDS = 300;
 const MAX_CRASH_REPORT_BYTES = 4 * 1024 * 1024;
+const CRASH_DOMAIN = ["--domain-type", "systemCrashLogs"] as const;
 const UDID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{7,63}$/;
 const BUNDLE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9-]*)+$/;
 const PROCESS_NAME_PATTERN = /^[^-/\0][^/\0]{0,254}$/;
@@ -31,6 +33,11 @@ const LAUNCHED_LINE = /^Launched application with .+ bundle identifier\.$/;
 
 export interface CallOptions {
   readonly signal?: AbortSignal;
+}
+
+export interface CrashReportOptions extends CallOptions {
+  /** Report paths to skip, for example the ones that existed before a relaunch. */
+  readonly excluding?: ReadonlySet<string>;
 }
 
 export interface ConsoleOptions extends CallOptions {
@@ -175,29 +182,40 @@ export class Devicectl {
     }
   }
 
+  /** Paths of the app's crash reports on the device now. Taken before a relaunch to spot a new one. */
+  async crashReportPaths(udid: string, processName: string, options: CallOptions = {}): Promise<ReadonlySet<string>> {
+    const files = await this.#crashFiles(udid, processName, options.signal);
+    return new Set(files.map((file) => file.path));
+  }
+
   /** Newest `.ips` crash report whose file name starts with the app's process name, or null. */
-  async latestCrashReport(udid: string, processName: string, options: CallOptions = {}): Promise<CrashReport | null> {
-    assertUdid(udid);
-    if (!PROCESS_NAME_PATTERN.test(processName)) {
-      throw new RelayError("invalid_input", `Not a valid process name: "${processName}"`);
-    }
-    const domain = ["--domain-type", "systemCrashLogs"];
-    const listing = await this.#call(["device", "info", "files", "--device", udid, ...domain], "Listing crash reports", QUERY_TIMEOUT_MS, options.signal);
-    const file = parseCrashFiles(listing).find((candidate) => {
-      const name = basename(candidate.path);
-      return !candidate.path.startsWith("-") && (name.startsWith(`${processName}-`) || name.startsWith(`${processName}.`));
-    });
+  async latestCrashReport(udid: string, processName: string, options: CrashReportOptions = {}): Promise<CrashReport | null> {
+    const files = await this.#crashFiles(udid, processName, options.signal);
+    const file = files.find((candidate) => options.excluding?.has(candidate.path) !== true);
     if (file === undefined) return null;
 
     const dir = await mkdtemp(join(tmpdir(), "iphone-relay-"));
     try {
       const destination = join(dir, "crash.ips");
-      const args = ["device", "copy", "from", "--device", udid, ...domain, "--source", file.path, "--destination", destination];
+      const args = ["device", "copy", "from", "--device", udid, ...CRASH_DOMAIN, "--source", file.path, "--destination", destination];
       await this.#call(args, "Copying the crash report", QUERY_TIMEOUT_MS, options.signal);
       return { path: file.path, text: await readCopiedReport(destination) };
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  }
+
+  /** The app's crash reports, newest first. */
+  async #crashFiles(udid: string, processName: string, signal: AbortSignal | undefined): Promise<CrashFile[]> {
+    assertUdid(udid);
+    if (!PROCESS_NAME_PATTERN.test(processName)) {
+      throw new RelayError("invalid_input", `Not a valid process name: "${processName}"`);
+    }
+    const listing = await this.#call(["device", "info", "files", "--device", udid, ...CRASH_DOMAIN], "Listing crash reports", QUERY_TIMEOUT_MS, signal);
+    return parseCrashFiles(listing).filter((candidate) => {
+      const name = basename(candidate.path);
+      return !candidate.path.startsWith("-") && (name.startsWith(`${processName}-`) || name.startsWith(`${processName}.`));
+    });
   }
 
   async #call(args: readonly string[], step: string, timeoutMs: number, signal: AbortSignal | undefined): Promise<unknown> {

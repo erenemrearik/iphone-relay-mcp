@@ -1,0 +1,84 @@
+{
+  "info": {
+    "commandType": "devicectl.device.info.files",
+    "outcome": "success",
+    "version": "651.32"
+  },
+  "result": {
+    "deviceIdentifier": "AAAAAAAA-2222-4222-8222-222222222222",
+    "domain": "systemCrashLogs",
+    "files": [
+      {
+        "metadata": {
+          "extendedAttributes": {
+            "DoNotSubmit": "1",
+            "LogType": "309_SampleApp",
+            "Signature": "78d0de8644c28facd0ca2cec26d8946394c47d5d",
+            "bug_type": "309",
+            "com.apple.dataprotection.policy.exception-applied-by": "com.apple.osanalyticshelper"
+          },
+          "lastModDate": "2026-12-09T14:24:06.000Z",
+          "ownerGid": 250,
+          "ownerUid": 501,
+          "permissions": 432,
+          "size": 16329
+        },
+        "name": "SampleApp-2026-12-09-172405.ips",
+        "relativePath": "SampleApp-2026-12-09-172405.ips",
+        "resources": {
+          "isDirectory": false,
+          "isHidden": false,
+          "isReadable": true,
+          "isSymbolicLink": false,
+          "isWritable": true
+        }
+      },
+      {
+        "metadata": {
+          "extendedAttributes": {
+            "DoNotSubmit": "1",
+            "LogType": "309_SampleApp",
+            "Signature": "78d0de8644c28facd0ca2cec26d8946394c47d5d",
+            "bug_type": "309",
+            "com.apple.dataprotection.policy.exception-applied-by": "com.apple.osanalyticshelper"
+          },
+          "lastModDate": "2026-12-09T14:24:08.000Z",
+          "ownerGid": 250,
+          "ownerUid": 501,
+          "permissions": 432,
+          "size": 15033
+        },
+        "name": "SampleApp-2026-12-09-172408.ips",
+        "relativePath": "SampleApp-2026-12-09-172408.ips",
+        "resources": {
+          "isDirectory": false,
+          "isHidden": false,
+          "isReadable": true,
+          "isSymbolicLink": false,
+          "isWritable": true
+        }
+      },
+      {
+        "metadata": {
+          "extendedAttributes": {
+            "bug_type": "309"
+          },
+          "lastModDate": "2026-12-08T20:58:59.000Z",
+          "ownerGid": 250,
+          "ownerUid": 501,
+          "permissions": 432,
+          "size": 1610
+        },
+        "name": "OtherApp-2026-12-01-101010.ips",
+        "relativePath": "OtherApp-2026-12-01-101010.ips",
+        "resources": {
+          "isDirectory": false,
+          "isHidden": false,
+          "isReadable": true,
+          "isSymbolicLink": false,
+          "isWritable": true
+        }
+      }
+    ]
+  }
+}

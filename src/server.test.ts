@@ -21,6 +21,7 @@ function fakeContext(): ToolContext {
       launchApp: notUsed,
       screenshot: notUsed,
       captureConsole: notUsed,
+      crashReportPaths: notUsed,
       latestCrashReport: notUsed,
     },
     builder: { build: notUsed },

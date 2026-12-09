@@ -65,6 +65,7 @@ function fakeDevices(events: string[], overrides: Partial<DeviceApi> = {}): Devi
       return { width: 1206, height: 2622 };
     },
     captureConsole: async () => ({ lines: ["hello"], omitted: 0, appExited: false }),
+    crashReportPaths: async () => new Set<string>(),
     latestCrashReport: async () => null,
     ...overrides,
   };
@@ -327,6 +328,49 @@ describe("get_device_logs", () => {
     assert.match(text, /The app exited during the capture/);
     assert.match(text, /Exception: EXC_BREAKPOINT/);
     assert.ok(events.includes("crash SampleApp"));
+  });
+
+  test("waits for this run's crash report instead of showing an older one", async () => {
+    const events: string[] = [];
+    let calls = 0;
+    const devices = fakeDevices(events, {
+      crashReportPaths: async () => {
+        events.push("list before");
+        return new Set(["SampleApp-old.ips"]);
+      },
+      captureConsole: async () => {
+        events.push("capture");
+        return { lines: ["Fatal error: Index out of range"], omitted: 0, appExited: true };
+      },
+      latestCrashReport: async (_udid, _name, options) => {
+        events.push(`crash excluding ${[...(options?.excluding ?? [])].join(",")}`);
+        calls += 1;
+        // iOS writes the report a moment after the process dies.
+        return calls < 3 ? null : { path: "SampleApp-new.ips", text: fixture("crash/SampleApp-index-out-of-range.ips") };
+      },
+    });
+
+    const result = await getDeviceLogs(context(events, { devices }))(LOGS, request());
+
+    assert.match(textOf(result), /\(SampleApp-new\.ips\)/);
+    assert.deepEqual(
+      events.filter((e) => !e.startsWith("acquire") && e !== "release"),
+      ["list before", "capture", "crash excluding SampleApp-old.ips", "sleep 1000", "crash excluding SampleApp-old.ips", "sleep 1000", "crash excluding SampleApp-old.ips"],
+    );
+  });
+
+  test("says when iOS has not written a crash report for this run yet", async () => {
+    const events: string[] = [];
+    const devices = fakeDevices(events, {
+      captureConsole: async () => ({ lines: ["bye"], omitted: 0, appExited: true }),
+    });
+
+    const result = await getDeviceLogs(context(events, { devices }))(LOGS, request());
+
+    assert.equal(result.isError, undefined);
+    assert.match(textOf(result), /No new crash report yet/);
+    assert.match(textOf(result), /source "crash"/);
+    assert.ok(events.filter((e) => e === "sleep 1000").length >= 5);
   });
 
   test("keeps the console output when the crash report cannot be read", async () => {
