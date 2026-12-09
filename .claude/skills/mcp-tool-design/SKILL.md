@@ -82,6 +82,25 @@ try {
 - Read-only tools that do not touch the device (`queue_status`) never take the lock.
 - Long steps report progress to stderr so a human watching the logs knows what is running.
 
+## 6. Lessons from building the four tools (2026-12-09)
+
+- **Validate before queueing.** Check paths, names and the device (`resolveProject`,
+  `resolveDevice`) before `acquire`. A typo must fail at once, not after 15 minutes in line.
+- **Schema strings that reach the lock** (scheme as the queue label) must fit the lock's own
+  limits (120 characters, trimmed) and contain no control characters: they show up in other
+  agents' `queue_status`.
+- **Size budgets, not only counts.** A line count is not a size limit: one console line can be
+  64 KB. Clip lines (300 characters) and totals (8 KB console, 16 KB any result) and say what was
+  cut.
+- **Never turn a cancel into a soft result.** When a step is optional (the crash report after a
+  console capture), catch its errors only if the signal is not aborted.
+- **A failing `release()` must not replace the result.** Log it; stale recovery covers it.
+- **Shutdown order:** refuse new calls, abort running calls, await them (their `finally` blocks
+  release the lock), SIGKILL and wait for children, then `releaseAll`, then exit. Releasing the
+  lock before children are gone lets another agent reach a device that is still being used.
+- **Test stdout cleanliness through the protocol:** set `client.onerror` in a stdio test; the SDK
+  client otherwise ignores non-JSON lines silently.
+
 ## Checklist for a new tool
 
 - [ ] Description is 3 sentences or fewer.
