@@ -1,0 +1,47 @@
+name: Bug report
+description: Something went wrong on your Mac or iPhone.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove names, UDIDs, team IDs and private paths before pasting output.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: macOS, Xcode (`xcodebuild -version`), iOS, iphone-relay-mcp
+      placeholder: macOS 27.2, Xcode 27.2, iOS 27.2.1, iphone-relay-mcp 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options: [USB, Wi-Fi, Simulator]
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Agent or MCP client
+      placeholder: Claude Code, Cursor, Codex, Windsurf...
+  - type: textarea
+    id: call
+    attributes:
+      label: Tool call and result
+      description: The tool you called, its input and the text it returned.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: raw
+    attributes:
+      label: Raw output (optional)
+      description: If a parser or the log trimmer got it wrong, the raw xcodebuild or devicectl output helps most.
+      render: text
