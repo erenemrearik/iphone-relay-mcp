@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { DeviceSummary } from "../apple/devicectl.ts";
 import { summarizeCrashReport } from "../apple/deviceLogs.ts";
 import type { RequestContext, ToolContext } from "./context.ts";
+import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice } from "./deviceLock.ts";
 import { guard, plural, textResult, type ToolResult } from "./result.ts";
 import { bundleIdSchema, deviceIdSchema } from "./schemas.ts";
@@ -31,10 +32,6 @@ export const logsInputShape = {
 
 export type LogsInput = z.infer<z.ZodObject<typeof logsInputShape>>;
 
-/** iOS writes a crash report a moment after the process dies; wait this long for it. */
-const CRASH_REPORT_POLLS = 8;
-const CRASH_REPORT_POLL_MS = 1_000;
-
 const EMPTY_CONSOLE =
   "(no output. print() and fatal errors appear here; os_log and Logger messages do not.)";
 
@@ -61,11 +58,7 @@ async function consoleSection(
   signal: AbortSignal,
 ): Promise<string> {
   // Reports that exist before the relaunch belong to earlier runs and must not be shown as this one.
-  const before = await context.devices.crashReportPaths(device.udid, processName, { signal }).catch((error: unknown) => {
-    if (signal.aborted) throw error;
-    context.log(`Could not list crash reports before the relaunch: ${String(error)}`);
-    return new Set<string>();
-  });
+  const before = await crashReportsBefore(context, device, processName, signal);
   const capture = await context.devices.captureConsole(device.udid, input.bundleId, {
     seconds: input.seconds,
     maxLines: input.lines,
@@ -77,31 +70,8 @@ async function consoleSection(
     ...(capture.lines.length > 0 ? capture.lines : [EMPTY_CONSOLE]),
   ];
   if (!capture.appExited) return lines.join("\n");
-  const crash = await newCrashSection(context, device, processName, before, signal).catch((error: unknown) => {
-    // A cancel or a lost device lock must fail the call, not read as "no crash report".
-    if (signal.aborted) throw error;
-    return `Crash report unavailable: ${error instanceof Error ? error.message : String(error)}`;
-  });
+  const crash = await newCrashSection(context, device, processName, before, signal);
   return [...lines, "", "The app exited during the capture.", crash].join("\n");
-}
-
-async function newCrashSection(
-  context: ToolContext,
-  device: DeviceSummary,
-  processName: string,
-  before: ReadonlySet<string>,
-  signal: AbortSignal,
-): Promise<string> {
-  for (let poll = 1; ; poll += 1) {
-    const report = await context.devices.latestCrashReport(device.udid, processName, { signal, excluding: before });
-    if (report !== null) return `${summarizeCrashReport(report.text)}\n(${report.path})`;
-    if (poll >= CRASH_REPORT_POLLS) break;
-    await context.sleep(CRASH_REPORT_POLL_MS, signal);
-  }
-  return (
-    `No new crash report yet for "${processName}" (the process may have been killed rather than crashed). ` +
-    'Call get_device_logs with source "crash" in a few seconds to check again.'
-  );
 }
 
 async function crashSection(context: ToolContext, device: DeviceSummary, processName: string, signal: AbortSignal): Promise<string> {
