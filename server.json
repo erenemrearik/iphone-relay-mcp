@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.erenemrearik/iphone-relay-mcp",
+  "title": "iPhone Relay",
+  "description": "Build, install, screenshot and debug your app on a physical iPhone, with a queue for many agents.",
+  "repository": {
+    "url": "https://github.com/erenemrearik/iphone-relay-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "iphone-relay-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

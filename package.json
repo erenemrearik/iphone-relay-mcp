@@ -1,6 +1,7 @@
 {
   "name": "iphone-relay-mcp",
   "version": "0.1.0",
+  "mcpName": "io.github.erenemrearik/iphone-relay-mcp",
   "description": "MCP server that lets AI coding agents build, install, launch, screenshot and read logs on a physical iPhone, with a multi-agent device queue.",
   "keywords": [
     "mcp",
