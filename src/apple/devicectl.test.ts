@@ -199,6 +199,14 @@ describe("device logs", () => {
     assert.ok(summary.length <= 8_000, String(summary.length));
   });
 
+  test("summarizes a crash report from a real iPhone, keeping long image names apart from symbols", () => {
+    const summary = summarizeCrashReport(readFileSync(new URL("./__fixtures__/crash/SampleApp-index-out-of-range.physical.ips", import.meta.url), "utf8"));
+
+    assert.match(summary, /^Crash report: SampleApp 1\.0 \(1\)/);
+    assert.match(summary, /static CrashTrigger\.fire\(reason:\)/);
+    assert.match(summary, /libswift_Concurrency\.dylib completeTaskWithClosure/);
+  });
+
   test("summarizes a real iOS crash report", () => {
     const summary = summarizeCrashReport(fixture("crash/SampleApp-index-out-of-range.ips"));
 

@@ -110,7 +110,8 @@ function crashedThread(body: CrashBody, maxFrames: number): string[] {
     const image = body.usedImages?.[frame.imageIndex ?? -1]?.name ?? "???";
     const symbol = frame.symbol ?? `0x${(frame.imageOffset ?? 0).toString(16)}`;
     const offset = frame.symbolLocation === undefined ? "" : ` + ${String(frame.symbolLocation)}`;
-    return `  ${String(i).padEnd(3)}${image.padEnd(26)}${symbol}${offset}`;
+    // A space after the padding keeps a 26-character name such as libswift_Concurrency.dylib apart.
+    return `  ${String(i).padEnd(3)}${image.padEnd(25)} ${symbol}${offset}`;
   });
   const more = thread.frames.length - frames.length;
   return [
