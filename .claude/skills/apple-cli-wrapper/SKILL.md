@@ -71,17 +71,29 @@ xcrun devicectl device copy from              --device <udid> --domain-type syst
 ```
 
 - `capture screenshot` writes a PNG and requires the destination to end in `.png`
-  **[verified]**. It is missing from some older Xcode releases **[unverified which]**; if the
+  **[verified]**. Its result carries `width`, `height` and `destination`; `process launch`
+  returns `process.processIdentifier` **[verified on a simulator, 2026-12-09]**. It is missing from some older Xcode releases **[unverified which]**; if the
   subcommand is unknown, return "Screenshots need a newer Xcode" instead of a raw usage dump.
-- `info lockState` field names in the JSON **[unverified]**: capture a fixture from a real
-  device before writing the parser.
+- `info lockState` and `info files --domain-type systemCrashLogs` fail on simulators with
+  CoreDevice error 1001 ("capability ... is not supported by this device") **[verified]**.
+  Their result shape on a physical iPhone is **[unverified]**; the parsers search tolerantly
+  (any boolean key containing "locked"; any array of objects with a path and a date).
+- Failure documents look like `{ info: { outcome: "failed" }, error: { code, domain,
+  userInfo: { NSLocalizedDescription: { string } } } }`. Code 1000 means the device was not
+  found **[verified]**.
 - `process launch --console` attaches the app's stdout and **blocks until the app exits**;
   signals sent to `devicectl` are forwarded to the app **[verified from help text]**. Never
   use `--console` inside `deploy_and_verify`.
-- Device logs: `devicectl` has no general syslog stream. Candidates for `get_device_logs`,
-  to decide in Phase 3: crash reports via `copy from --domain-type systemCrashLogs` (newest
-  `.ips` whose process name matches the app), or a bounded `process launch --console` run.
-  Check each against a real device before choosing.
+- Device logs: `devicectl` has no general syslog stream. `get_device_logs` uses both:
+  - a bounded `process launch --console` run. App `print` output arrives on stdout and Swift
+    fatal errors on stderr, each line ending in `\r` (it is a pseudo-terminal). devicectl adds
+    its own lines ("Launched application with ...", "Waiting for the application to
+    terminate...", "App terminated due to signal 5.") and exits by itself when the app dies
+    **[verified on a simulator]**. `os_log` / `Logger` output is not on these streams.
+  - the newest `.ips` crash report: line 1 is a JSON header (`app_name`, `app_version`,
+    `bundleID`), the rest is a JSON body with `exception`, `termination`, `faultingThread`,
+    `threads[].frames[]` (`imageIndex`, `symbol`, `symbolLocation`) and `usedImages[]`
+    **[verified with a real iOS app crash]**.
 
 ## 3. `xcodebuild`
 
@@ -128,8 +140,15 @@ Rules:
 - Cap at 20 errors and say how many more there were.
 - Warnings are dropped unless the build failed with no errors found; then return the last
   30 lines of the log as a fallback so the agent is never left with nothing.
-- Test against real captured failure logs in `src/apple/__fixtures__/` (compile error,
-  linker error, signing error, missing scheme).
+- Swift 6 prints its own source excerpt after each error (` 4 |     code`, then
+  `` |   `- error: ...``). Keep that block as the context instead of reading the file, and never
+  treat its `- error:` lines as new diagnostics. The same error is printed twice (emit-module
+  and compile), so deduplicate **[verified, Xcode 27.2]**.
+- Linker lines are prefixed `<project>.xcodeproj: <target>: ld: warning:` (drop) and
+  `... clang: error: linker command failed` (keep) **[verified]**.
+- Test against real captured failure logs in `src/apple/__fixtures__/xcodebuild/` (compile,
+  linker, signing, missing scheme). To capture new ones, build the `SampleApp` fixture project
+  in a temp copy with an injected error, then sanitize paths before committing.
 
 ## 5. `sips` image shrink
 
@@ -154,3 +173,28 @@ sips -s format jpeg -s formatOptions 70 --resampleWidth 512 <in.png> --out <out.
 When you finish a wrapper, it should provide: a typed function with a timeout parameter, a
 zod-validated parse of any JSON, an actionable error type (`kind` + message for the agent),
 cleanup in `finally`, and a test using a captured fixture.
+
+## Failure shapes captured in Phase 3 (Xcode 27.2, 2026-12-09)
+
+- A failed `process launch` document carries the useful reason outside the title:
+  `userInfo.NSLocalizedDescription` ("The application failed to launch."),
+  `NSLocalizedFailureReason` ("... is not installed."), `NSLocalizedRecoverySuggestion`, and a
+  nested `NSUnderlyingError.error.userInfo`. Strings are wrapped as `{ "string": ... }`. Read all
+  of them **[verified]**. Fixture: `devicectl/error-launch-not-installed.json`.
+- With `--console` there is no JSON. A launch failure prints `ERROR: <title> (com.apple...)` on
+  stderr, then indented `NSLocalizedFailureReason = ...` lines, and exits 1 **[verified]**.
+  Treat a non-zero exit as a launch failure only if no "Launched application with ..." line was
+  seen; that line can arrive after the app's first output lines.
+- `xcodebuild` with an unknown `-destination id=...` exits 70 and prints
+  `xcodebuild: error: Unable to find a device matching the provided destination specifier:`,
+  then tab-indented lists of compatible and incompatible destinations; an ineligible one ends in
+  `error:<reason>` **[verified]**.
+- A package that cannot be fetched makes `xcodebuild` exit 74 with
+  `xcodebuild: error: Could not resolve package dependencies:` and the failing git command on
+  the indented lines below **[verified]**.
+- `-showBuildSettings -json` entries carry `PLATFORM_NAME` (`iphoneos`) and `PRODUCT_TYPE`
+  (`com.apple.product-type.application`); use them to skip watch apps and App Clips
+  **[verified]**.
+- The lock state key on a physical device is still **[unverified]**. Only exact keys are read
+  (`isLocked`, `locked`, `deviceIsLocked`, `passcodeRequired`); `unlockedSinceBoot` says nothing
+  about the current state. Capture a real document before trusting this.
