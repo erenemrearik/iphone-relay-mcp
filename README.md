@@ -242,7 +242,9 @@ long. If that process crashed, its turn expires after 180 seconds.
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the
-tests and what makes a useful bug report.
+tests and what makes a useful bug report. Questions and setups go to
+[Discussions](https://github.com/erenemrearik/iphone-relay-mcp/discussions), and security
+issues are reported privately as described in [SECURITY.md](SECURITY.md).
 
 ```bash
 git clone https://github.com/erenemrearik/iphone-relay-mcp.git
