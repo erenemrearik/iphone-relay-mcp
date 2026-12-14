@@ -86,7 +86,7 @@ macOS built-in `sips`.
   `ci:`, optional scope (`feat(queue): ...`). Imperative mood, subject under 72 characters,
   a short body explaining *why* when the change is not obvious.
 - One logical change per commit. Do not mix refactors into feature commits.
-- **No AI attribution anywhere.** No `Co-Authored-By` trailers naming an AI tool, no
-  "Generated with ..." lines, no AI tool listed as an author or contributor in commits, PR
-  descriptions, code comments or the README. The `.githooks/commit-msg` hook enforces this;
-  enable it once with `git config core.hooksPath .githooks`.
+- **Keep history clean.** Skip automated tool trailers (`Co-Authored-By` bots,
+  "Generated with ..." banners) in commit messages and code comments. Every commit should
+  read as a concise technical change owned by the author. (Optional local check:
+  `git config core.hooksPath .githooks`.)
