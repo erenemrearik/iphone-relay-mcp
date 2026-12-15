@@ -73,7 +73,7 @@ Hint: Check that every referenced symbol's framework or library is linked to the
 **Nothing extra to install.** It uses what Xcode already ships: `xcodebuild`,
 `xcrun devicectl` and `sips`. Nothing is installed on the phone except your app, Xcode
 doesn't need to be open, and there is no `sudo` step. The only npm dependencies are the MCP
-SDK and `zod`.
+SDK's server package and `zod`: an install pulls in 4 packages.
 
 ## Quick start
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+// Both halves of the linked pair come from the client package, as the SDK requires.
+import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import type { QueueStatus } from "./types.ts";
 import { createServer } from "./server.ts";
 import type { ToolContext } from "./tools/context.ts";
@@ -110,7 +110,7 @@ describe("MCP server", () => {
     const client = await connect();
     const messages: string[] = [];
 
-    await client.callTool({ name: "get_device_logs", arguments: { bundleId: "dev.iphonerelay.SampleApp" } }, undefined, {
+    await client.callTool({ name: "get_device_logs", arguments: { bundleId: "dev.iphonerelay.SampleApp" } }, {
       onprogress: (progress) => messages.push(progress.message ?? ""),
     });
 

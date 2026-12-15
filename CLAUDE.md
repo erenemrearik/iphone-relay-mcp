@@ -76,7 +76,10 @@ and tool responses.
 
 ## Dependencies
 
-Runtime dependencies are `@modelcontextprotocol/sdk` and `zod` only. Do not add `sharp`,
+Runtime dependencies are `@modelcontextprotocol/server` and `zod` only. Do not go back to
+`@modelcontextprotocol/sdk`: its HTTP server stack (express, hono, cors, jose) adds about 90
+packages that a stdio server never runs. Tests and the smoke script use
+`@modelcontextprotocol/client` as a dev dependency. Do not add `sharp`,
 native addons, Python, Ruby or anything that needs a postinstall step. Image work uses the
 macOS built-in `sips`.
 
