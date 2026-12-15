@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { LockManager } from "./queue/lockManager.ts";
 import { createServer } from "./server.ts";
 import { createContext } from "./tools/context.ts";

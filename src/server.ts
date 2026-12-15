@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
-import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
+import { McpServer, type ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { RelayError } from "./errors.ts";
 import type { RequestContext, ToolContext } from "./tools/context.ts";
@@ -20,7 +18,6 @@ const INSTRUCTIONS =
 
 const SHUTTING_DOWN = "The iphone-relay-mcp server is shutting down. Retry the request when it is back.";
 
-type Extra = RequestHandlerExtra<ServerRequest, ServerNotification>;
 type Handler<A> = (input: A, request: RequestContext) => Promise<ToolResult>;
 
 export interface ServerOptions {
@@ -44,10 +41,10 @@ export function createServer(context: ToolContext, options: ServerOptions = {}):
 
   const track =
     <A>(handler: Handler<A>) =>
-    async (input: A, extra: Extra): Promise<ToolResult> => {
+    async (input: A, ctx: ServerContext): Promise<ToolResult> => {
       if (stopping.signal.aborted) return errorText(SHUTTING_DOWN);
-      const linked = linkSignals([extra.signal, stopping.signal]);
-      const call = handler(input, requestOf(extra, linked.signal, context));
+      const linked = linkSignals([ctx.mcpReq.signal, stopping.signal]);
+      const call = handler(input, requestOf(ctx, linked.signal, context));
       running.add(call);
       try {
         return await call;
@@ -64,32 +61,32 @@ export function createServer(context: ToolContext, options: ServerOptions = {}):
   server.registerTool(
     "list_devices",
     { title: "List devices", description: LIST_DESCRIPTION, annotations: { readOnlyHint: true, openWorldHint: false } },
-    (extra) => devices({}, extra),
+    (ctx) => devices({}, ctx),
   );
   server.registerTool(
     "deploy_and_verify",
     {
       title: "Deploy and verify",
       description: DEPLOY_DESCRIPTION,
-      inputSchema: deployInputShape,
+      inputSchema: z.object(deployInputShape),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    (input, extra) => deploy(input, extra),
+    (input, ctx) => deploy(input, ctx),
   );
   server.registerTool(
     "get_device_logs",
     {
       title: "Get device logs",
       description: LOGS_DESCRIPTION,
-      inputSchema: logsInputShape,
+      inputSchema: z.object(logsInputShape),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
-    (input, extra) => logs(input, extra),
+    (input, ctx) => logs(input, ctx),
   );
   server.registerTool(
     "queue_status",
     { title: "Queue status", description: QUEUE_DESCRIPTION, annotations: { readOnlyHint: true, openWorldHint: false } },
-    (extra) => queue({}, extra),
+    (ctx) => queue({}, ctx),
   );
   return {
     mcp: server,
@@ -103,8 +100,8 @@ export function createServer(context: ToolContext, options: ServerOptions = {}):
  * Progress goes to stderr for humans and, when the client asked for it with a progress token, to
  * the client as `notifications/progress` (some clients also extend their timeout on progress).
  */
-function requestOf(extra: Extra, signal: AbortSignal, context: ToolContext): RequestContext {
-  const token = extra._meta?.progressToken;
+function requestOf(ctx: ServerContext, signal: AbortSignal, context: ToolContext): RequestContext {
+  const token = ctx.mcpReq._meta?.progressToken;
   let step = 0;
   return {
     signal,
@@ -112,8 +109,8 @@ function requestOf(extra: Extra, signal: AbortSignal, context: ToolContext): Req
       context.log(message);
       if (token === undefined) return;
       step += 1;
-      extra
-        .sendNotification({ method: "notifications/progress", params: { progressToken: token, progress: step, message } })
+      ctx.mcpReq
+        .notify({ method: "notifications/progress", params: { progressToken: token, progress: step, message } })
         .catch((error: unknown) => context.log(`Could not send progress: ${String(error)}`));
     },
   };
