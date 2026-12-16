@@ -174,6 +174,7 @@ describe("deploy_and_verify", () => {
 
     assert.equal(result.isError, undefined);
     assert.match(textOf(result), /^Deployed SampleApp/);
+    assert.match(textOf(result), /Note: could not confirm that the app is still running\./);
     assert.equal(result.content.filter((part) => part.type === "image").length, 1);
     assert.ok(logged.some((m) => /Listing processes failed/.test(m)));
   });
@@ -191,6 +192,7 @@ describe("deploy_and_verify", () => {
 
     assert.equal(result.isError, undefined);
     assert.match(textOf(result), /^Deployed SampleApp/);
+    assert.match(textOf(result), /Note: could not confirm that the app is still running\./);
   });
 
   test("returns only the trimmed compiler errors when the build fails", async () => {
