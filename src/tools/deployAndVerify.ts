@@ -88,27 +88,34 @@ async function deploy(
 
   const timings = { buildMs: build.durationMs, installMs: install.ms, launchMs: launch.ms };
   const details = [stepsLine(input, timings), ...queueLine(held.waitedMs)];
-  if (launch.value !== null && !(await stillRunning(context, device, launch.value, signal))) {
+  const running = launch.value === null ? null : await stillRunning(context, device, launch.value, signal);
+  if (running === false) {
     const crash = await newCrashSection(context, device, processName, before, signal);
     const when = input.waitSeconds > 0 ? `within ${String(input.waitSeconds)}s of launch` : "right after launch";
     return errorText([`${input.scheme} stopped running ${when} on "${device.name}" (${deviceTraits(device)}).`, ...details, "", crash].join("\n"));
   }
 
   const image = input.takeScreenshot ? await capture(context, device, signal) : undefined;
-  const notes = input.bundleId !== undefined && build.app.bundleId !== null && build.app.bundleId !== input.bundleId
-    ? [`Note: the built app's bundle identifier is ${build.app.bundleId}.`]
-    : [];
+  const notes = [
+    ...(input.bundleId !== undefined && build.app.bundleId !== null && build.app.bundleId !== input.bundleId
+      ? [`Note: the built app's bundle identifier is ${build.app.bundleId}.`]
+      : []),
+    ...(running === null ? ["Note: could not confirm that the app is still running."] : []),
+  ];
   return textResult([`Deployed ${input.scheme} to "${device.name}" (${deviceTraits(device)}).`, ...details, ...notes].join("\n"), image);
 }
 
-/** A failed check is logged and treated as "running": only a confirmed exit is reported as one. */
-async function stillRunning(context: ToolContext, device: DeviceSummary, pid: number, signal: AbortSignal): Promise<boolean> {
+/**
+ * A failed check is logged and returns null (unconfirmed), never a crash:
+ * only a confirmed exit is reported as one, and the result notes the gap.
+ */
+async function stillRunning(context: ToolContext, device: DeviceSummary, pid: number, signal: AbortSignal): Promise<boolean | null> {
   try {
     return await context.devices.isProcessRunning(device.udid, pid, { signal });
   } catch (error) {
     if (signal.aborted) throw error;
     context.log(`Could not check whether the app is still running: ${error instanceof Error ? error.message : String(error)}`);
-    return true;
+    return null;
   }
 }
 
