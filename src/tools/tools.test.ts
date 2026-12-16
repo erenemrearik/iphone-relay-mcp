@@ -129,6 +129,7 @@ describe("deploy_and_verify", () => {
     assert.match(text, /^Deployed SampleApp to "Test iPhone" \(iOS 26\.1, USB\)\./);
     assert.match(text, /Build 41\.2s/);
     assert.match(text, /Waited 12s in the device queue/);
+    assert.doesNotMatch(text, /Note:/);
     assert.equal(result.content.filter((part) => part.type === "image").length, 1);
     assert.ok(progress.some((m) => /2 jobs ahead/.test(m)));
   });
