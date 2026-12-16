@@ -13,8 +13,11 @@ jobs:
     # One macOS job runs every Node version in turn. A matrix needs three macOS runners
     # at once, and when GitHub is short of them a job can sit in the queue for 15 minutes
     # and be cancelled without running a step.
+    # Intel, not arm64: in December 2026 the arm64 pool (macos-latest) left jobs unstarted
+    # for 15 minutes again and again. Nothing here needs Apple Silicon; macOS is only
+    # needed for sips in the image tests.
     name: macOS, Node 24, 22 and 20
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
