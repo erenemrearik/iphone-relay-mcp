@@ -10,25 +10,45 @@ permissions:
 
 jobs:
   test:
-    name: Node ${{ matrix.node }}
+    # One macOS job runs every Node version in turn. A matrix needs three macOS runners
+    # at once, and when GitHub is short of them a job can sit in the queue for 15 minutes
+    # and be cancelled without running a step.
+    name: macOS, Node 24, 22 and 20
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # 20 is the oldest supported runtime. Tests run on .ts files directly, which needs 22.18+.
-        node: [20, 22, 24]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+
+      - name: Use Node 24
+        uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - if: matrix.node != 20
+      - name: Test on Node 24
         run: npm test
       - run: npm run build
-      - name: Start the server over stdio
+      - name: Start the server over stdio on Node 24
         run: npm run smoke
       - name: Check the published file list
         run: npm pack --dry-run
+
+      # The dependencies are plain JavaScript, so node_modules and dist carry over.
+      - name: Use Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Test on Node 22
+        run: npm test
+      - name: Start the server over stdio on Node 22
+        run: npm run smoke
+
+      # 20 is the oldest supported runtime. Tests run on .ts files directly, which needs
+      # 22.18+, so Node 20 only starts the built server.
+      - name: Use Node 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Start the server over stdio on Node 20
+        run: npm run smoke
