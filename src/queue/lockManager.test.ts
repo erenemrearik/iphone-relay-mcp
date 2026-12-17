@@ -216,6 +216,27 @@ describe("LockManager", () => {
     await lock.release();
   });
 
+  test("release waits for a heartbeat already in flight instead of racing it", async () => {
+    // Another live process holds the queue mutex, so a heartbeat blocks mid-update. When the
+    // mutex frees up, either the heartbeat or the release may win it. If release won and did
+    // not wait, the late heartbeat found the job gone and reported a lost lock. The race goes
+    // either way, so try it several times.
+    const mutexPath = join(dir, "lock.json.mutex");
+    for (let round = 0; round < 8; round += 1) {
+      const lock = await manager({ heartbeatMs: 20 }).acquire({ label: `Round ${String(round)}` });
+      await writeFile(mutexPath, `${String(process.pid)} held-by-test`);
+      await sleep(60);
+
+      const releasing = lock.release();
+      await sleep(15);
+      await rm(mutexPath);
+      await releasing;
+      await sleep(60);
+
+      assert.equal(lock.signal.aborted, false, `round ${String(round)} reported a lost lock after release`);
+    }
+  });
+
   test("breaks a queue mutex left by a dead process", async () => {
     await writeFile(join(dir, "lock.json.mutex"), "999999 dead-token");
 

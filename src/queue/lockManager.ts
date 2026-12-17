@@ -69,6 +69,13 @@ export interface LockHandle {
   release(): Promise<void>;
 }
 
+interface Heartbeat {
+  /** Stops future beats at once. Safe to call from inside a beat. */
+  halt(): void;
+  /** Stops future beats and waits for one already in flight. */
+  stop(): Promise<void>;
+}
+
 export function defaultRelayHome(): string {
   const fromEnv = process.env["IPHONE_RELAY_HOME"];
   return fromEnv !== undefined && fromEnv !== "" ? resolve(fromEnv) : join(homedir(), ".iphone-relay");
@@ -178,25 +185,13 @@ export class LockManager {
 
   #createHandle(entry: LockEntry, waitedMs: number): LockHandle {
     const lost = new AbortController();
-    let lastBeat = Date.now();
     const markLost = (reason: string): void => {
       if (lost.signal.aborted) return;
-      clearInterval(heartbeat);
+      heartbeat.halt();
       console.error(`[iphone-relay] Lost the device lock for "${entry.label}": ${reason}`);
       lost.abort(new RelayError("lock_lost", `Lost the device lock: ${reason} Retry the request.`));
     };
-    const heartbeat = setInterval(() => {
-      this.#update((state) => touch(state, entry.id, Date.now(), 0))
-        .then((state) => {
-          lastBeat = Date.now();
-          if (state.holder?.id !== entry.id) markLost("another job took the device after this one went silent.");
-        })
-        .catch((error: unknown) => {
-          console.error("[iphone-relay] Failed to refresh the device lock:", error);
-          if (Date.now() - lastBeat > this.#staleMs) markLost("the lock file could not be updated.");
-        });
-    }, this.#heartbeatMs);
-    heartbeat.unref();
+    const heartbeat = this.#startHeartbeat(entry.id, markLost);
 
     let releasing: Promise<void> | null = null;
     const handle: LockHandle = {
@@ -216,8 +211,49 @@ export class LockManager {
     return handle;
   }
 
-  async #release(id: string, heartbeat: NodeJS.Timeout): Promise<void> {
-    clearInterval(heartbeat);
+  /**
+   * Refreshes the holder's heartbeat every `heartbeatMs`, one update at a time. `stop` waits for
+   * an update already in flight, so nothing touches the queue file after a release, and a late
+   * update cannot mistake its own release for a lost lock.
+   */
+  #startHeartbeat(id: string, markLost: (reason: string) => void): Heartbeat {
+    let stopped = false;
+    let inFlight: Promise<void> | null = null;
+    let lastBeat = Date.now();
+    const beat = async (): Promise<void> => {
+      try {
+        const state = await this.#update((current) => touch(current, id, Date.now(), 0));
+        lastBeat = Date.now();
+        if (!stopped && state.holder?.id !== id) markLost("another job took the device after this one went silent.");
+      } catch (error) {
+        if (stopped) return;
+        console.error("[iphone-relay] Failed to refresh the device lock:", error);
+        if (Date.now() - lastBeat > this.#staleMs) markLost("the lock file could not be updated.");
+      }
+    };
+    const timer = setInterval(() => {
+      if (stopped || inFlight !== null) return;
+      inFlight = beat().finally(() => {
+        inFlight = null;
+      });
+    }, this.#heartbeatMs);
+    timer.unref();
+
+    const halt = (): void => {
+      stopped = true;
+      clearInterval(timer);
+    };
+    return {
+      halt,
+      stop: async () => {
+        halt();
+        await inFlight;
+      },
+    };
+  }
+
+  async #release(id: string, heartbeat: Heartbeat): Promise<void> {
+    await heartbeat.stop();
     await this.#retry(() => this.#update((state) => removeEntry(state, id)));
     this.#held.delete(id);
   }
