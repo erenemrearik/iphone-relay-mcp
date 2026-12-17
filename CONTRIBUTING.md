@@ -49,7 +49,7 @@ how.
   stderr.
 - Every external command goes through `src/utils/exec.ts`, with an argument array and no
   shell.
-- Runtime dependencies stay at `@modelcontextprotocol/sdk` and `zod`.
+- Runtime dependencies stay at `@modelcontextprotocol/server` and `zod`.
 - Tool output stays small: short text or one JPEG, never raw logs.
 
 ## Commits and pull requests
