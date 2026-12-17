@@ -61,3 +61,5 @@ how.
 
 Small pull requests get reviewed faster. For a larger change, open an issue first so we can
 agree on the approach.
+
+Releases are cut by the maintainer with a version tag; see [docs/releasing.md](docs/releasing.md).

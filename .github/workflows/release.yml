@@ -1,0 +1,83 @@
+name: Release
+# Publishes to npm and the MCP Registry when a version tag (v1.2.3) is pushed.
+# No stored tokens: npm trusts this workflow through trusted publishing, and mcp-publisher
+# logs in with the workflow's GitHub OIDC identity. Steps are in docs/releasing.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Publish to npm and the MCP Registry
+    # macOS because prepublishOnly runs the tests, and the image tests need sips.
+    # Intel for the same reason as ci.yml: the arm64 pool is often out of runners.
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and mcp-publisher login
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.34
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at a commit that is not on main. Tag a merged commit."
+            exit 1
+          fi
+      - name: Check that the tag matches package.json and server.json
+        run: node scripts/check-release-version.mjs "$GITHUB_REF_NAME"
+      - name: Use Node 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # never restore a cache into a release build
+      - name: Check the npm version
+        # Trusted publishing needs npm 11.5.1 or later.
+        run: |
+          node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+            if (!ok) { console.error(`npm ${process.argv[1]} is too old for trusted publishing.`); process.exit(1); }
+          ' "$(npm --version)"
+      - run: npm ci
+      - name: Publish to npm
+        # prepublishOnly runs typecheck, tests, build and the stdio smoke test first.
+        # A re-run after a later step failed skips a version that is already on npm.
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "iphone-relay-mcp@$version" version >/dev/null 2>&1; then
+            echo "iphone-relay-mcp@$version is already on npm, skipping."
+          else
+            npm publish
+          fi
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Log in to the MCP Registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish to the MCP Registry
+        run: ./mcp-publisher publish
