@@ -34,8 +34,10 @@ test("preserves explicit outcomes without echoing unrecognized log contents", ()
   assert.match(analyze("warning: foo"), /status unknown/);
   assert.doesNotMatch(analyze("TOKEN=secret\n** BUILD FAILED **"), /secret/);
   assert.match(analyze("error: " + "x".repeat(50000)), /clipped/);
-  const long = Array.from({ length: 10 }, (_, i) => "error: " + String(i) + "x".repeat(4096)).join("\\n");
-  assert.ok(analyze(long).length < 16050);
+  const long = Array.from({ length: 10 }, (_, i) => "error: " + String(i) + "x".repeat(4096)).join("\n");
+  const capped = analyze(long);
+  assert.match(capped, /characters omitted/);
+  assert.ok(capped.length < 16050);
 });
 
 test("MCP tool surface is independent of devices and validates untrusted input", async (t) => {
