@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { formatFailures, parseTestResults } from "./testResults.ts";
+import { formatFailures, isCrash, parseTestResults } from "./testResults.ts";
 
 const fixture = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`./__fixtures__/xcresult/${name}.physical.json`, import.meta.url), "utf8"));
@@ -45,6 +45,25 @@ describe("parseTestResults", () => {
       "SampleAppTests/crashes()",
       "SampleAppTests/adds()",
     ]);
+  });
+
+  test("reads UI tests, including one whose app crashed", () => {
+    const report = parseTestResults(fixture("tests-ui"));
+
+    assert.ok(report !== null);
+    assert.deepEqual([report.passed, report.failed, report.skipped], [1, 2, 0]);
+    assert.deepEqual(report.failures.map(isCrash), [true, false]);
+    assert.match(
+      formatFailures(report, "/Users/dev/SampleApp"),
+      /^SampleAppUITests\/LaunchUITests\/testAppCrash\n {2}dev\.iphonerelay\.SampleApp crashed\n\nSampleAppUITests\/LaunchUITests\/testMissingButton\n {2}SampleAppUITests\/SampleAppUITests\.swift:12: Failed to tap "Sign in" Button/,
+    );
+  });
+
+  test("does not take an assertion message for a crash", () => {
+    const location = { file: "/p/A.swift", line: 1 };
+
+    assert.equal(isCrash({ tests: ["A/b"], message: "app crashed", location }), false);
+    assert.equal(isCrash({ tests: ["A/b"], message: "The server crashed", location: null }), false);
   });
 
   test("tells an empty run from an unreadable document", () => {

@@ -233,8 +233,8 @@ afterwards, also after a crash or a cancelled call. Two limits: if the server is
 or the iPhone disconnects before that, you have to change them back in Settings, and Apple's tools
 don't report whether light/dark is set to Automatic, so check that switch if you use it.
 
-`test_on_device` runs the scheme's XCTest and Swift Testing tests and returns the counts plus the
-failing tests only, with message, file and line. `onlyTesting` takes the identifiers it prints,
+`test_on_device` runs the scheme's unit and UI tests (XCTest and Swift Testing) and returns the
+counts plus the failing tests only, with message, file and line. `onlyTesting` takes the identifiers it prints,
 so an agent can rerun just what failed. The scheme needs a test target.
 
 `deploy_and_verify` and `get_device_logs` take the same optional launch options: `launchArguments`,

@@ -74,6 +74,12 @@ describe("test_on_device", () => {
     assert.match((await call(failed({ failed: 2, failures }))).text, /These 2 tests were running when the process crashed\. Call get_device_logs/);
   });
 
+  test("points to the crash report when the app crashed during a UI test", async () => {
+    const failures = [{ tests: ["AppUITests/LoginTests/testOpen"], message: "com.example.App crashed", location: null }];
+
+    assert.match((await call(failed({ failed: 1, failures }))).text, /This test was running when the process crashed\. Call get_device_logs/);
+  });
+
   test("explains runs without results", async () => {
     const none = { passed: 0, failed: 0, skipped: 0, failures: [] };
     const log = { ...EMPTY_LOG, tail: ["xcodebuild: error: Scheme SampleApp is not currently configured for the test action."] };

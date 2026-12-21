@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { DeviceSummary } from "../apple/devicectl.ts";
 import { formatTrimmedLog } from "../apple/logTrimmer.ts";
-import { formatFailures, type TestReport } from "../apple/testResults.ts";
+import { formatFailures, isCrash, type TestReport } from "../apple/testResults.ts";
 import { TEST_IDENTIFIER, type TestOutcome } from "../apple/xcodeTest.ts";
 import { resolveProject } from "../apple/xcodebuild.ts";
 import { RelayError } from "../errors.ts";
@@ -98,7 +98,7 @@ function counts(report: TestReport): string {
 }
 
 function crashHint(report: TestReport): string[] {
-  const crash = report.failures.find((failure) => failure.message.startsWith("Crash: "));
+  const crash = report.failures.find(isCrash);
   if (crash === undefined) return [];
   const who = crash.tests.length === 1 ? "This test was" : `These ${plural(crash.tests.length, "test")} were`;
   return ["", `${who} running when the process crashed. Call get_device_logs with source "crash" to see where.`];
