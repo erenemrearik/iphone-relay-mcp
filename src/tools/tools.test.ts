@@ -69,6 +69,10 @@ function fakeDevices(events: string[], overrides: Partial<DeviceApi> = {}): Devi
       return true;
     },
     captureConsole: async () => ({ lines: ["hello"], omitted: 0, appExited: false }),
+    appearance: async () => ({ mode: "light", textSize: "large", largerSizes: false }),
+    setAppearance: async (_udid, settings) => {
+      events.push(`appearance ${JSON.stringify(settings)}`);
+    },
     crashReportPaths: async () => new Set<string>(),
     latestCrashReport: async () => null,
     ...overrides,
@@ -150,6 +154,18 @@ describe("deploy_and_verify", () => {
     );
 
     assert.deepEqual(launches, [{ arguments: ["-AppleLanguages", "(tr)"], environment: { API: "staging" }, openUrl: "sample://item/42" }]);
+  });
+
+  test("shows the app in the requested look and restores the phone after the screenshot", async () => {
+    const events: string[] = [];
+
+    const result = await deployAndVerify(context(events))({ ...DEPLOY, appearance: "dark", textSize: "accessibility-large" }, request());
+
+    const at = (prefix: string): number => events.findIndex((event) => event.startsWith(prefix));
+    assert.ok(at('appearance {"mode":"dark"') < at("launch"));
+    assert.ok(at("screenshot") < at('appearance {"mode":"light","textSize":"large","largerSizes":false}'));
+    assert.equal(events.at(-1), "release");
+    assert.match(textOf(result), /Shown in dark mode, text size accessibility-large, for this run only\./);
   });
 
   test("reports a crash right after launch with this run's crash report instead of a screenshot", async () => {

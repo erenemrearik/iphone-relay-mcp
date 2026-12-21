@@ -287,6 +287,24 @@ describe("Devicectl client", () => {
     assert.match(args, /--quiet .*--json-output \S+ .*-- -Flag$/);
   });
 
+  test("reads a real iPhone's appearance and writes it back in the form devicectl accepts", async () => {
+    const calls: Call[] = [];
+    const responses = { "info appearance": json("devicectl/appearance.physical.json"), "settings appearance": OK({}) };
+    const client = new Devicectl({ run: fakeDevicectl(responses, calls) });
+
+    const own = await client.appearance("00008150-000A11112222801E");
+    assert.deepEqual(own, { mode: "dark", textSize: "extra-small", largerSizes: false });
+    await client.setAppearance("00008150-000A11112222801E", own ?? {});
+
+    assert.match(calls[1]?.args.join(" ") ?? "", /--mode dark --text-size extra-small --larger-accessibility-sizes off --quiet/);
+  });
+
+  test("does not guess an appearance it cannot read", async () => {
+    const client = new Devicectl({ run: fakeDevicectl({ "info appearance": OK({ userInterfaceStyle: "dark", textSize: "Gigantic" }) }) });
+
+    assert.equal(await client.appearance("00008150-000A11112222801E"), null);
+  });
+
   test("tells whether a launched app is still running on a real iPhone", async () => {
     const calls: Call[] = [];
     const running = new Devicectl({ run: fakeDevicectl({ "info processes": json("devicectl/processes-running.physical.json") }, calls) });

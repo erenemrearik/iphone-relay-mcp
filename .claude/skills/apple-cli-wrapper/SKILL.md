@@ -154,6 +154,14 @@ xcodebuild
   `<derivedData>/Build/Products/Debug-iphoneos/`.
 - Exit code 65 means the build failed; read the trimmed log, not the code.
 
+### Appearance **[verified on iPhone, 2026-12-22]**
+
+- `device info appearance` returns `userInterfaceStyle` (`dark`), `textSize` (`"Extra Small"`) and
+  `largerAccessibilitySizesEnabled`. `device settings appearance` takes `--mode`, `--text-size`
+  and `--larger-accessibility-sizes on|off`; its size names are the lowercase, hyphenated form of
+  the ones it reports (all 12 checked). Accessibility sizes need the switch on.
+- The settings are global to the phone. Whether light/dark is on Automatic is not reported.
+
 ### Tests **[verified on iPhone, Xcode 27.2, 2026-12-22]**
 
 - `xcodebuild ... -resultBundlePath <new path> -collect-test-diagnostics never test`, then

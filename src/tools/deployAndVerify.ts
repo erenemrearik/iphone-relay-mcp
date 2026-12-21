@@ -2,11 +2,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { TEXT_SIZES } from "../apple/appearance.ts";
 import type { DeviceSummary } from "../apple/devicectl.ts";
 import { formatTrimmedLog } from "../apple/logTrimmer.ts";
-import { resolveProject } from "../apple/xcodebuild.ts";
+import { resolveProject, type BuiltApp } from "../apple/xcodebuild.ts";
 import { RelayError } from "../errors.ts";
 import type { ImagePayload } from "../types.ts";
+import { withAppearance } from "./appearance.ts";
 import type { RequestContext, ToolContext } from "./context.ts";
 import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice, type HeldDevice } from "./deviceLock.ts";
@@ -31,6 +33,11 @@ export const deployInputShape = {
     .default(3)
     .describe("Seconds to wait after launch before the screenshot (default 3, max 30)."),
   takeScreenshot: z.boolean().default(true).describe("Return a 512 px wide JPEG of the screen (default true)."),
+  appearance: z.enum(["light", "dark"]).optional().describe("Take the screenshot in this mode, then restore the iPhone's own."),
+  textSize: z
+    .enum(TEXT_SIZES)
+    .optional()
+    .describe("Take the screenshot at this Dynamic Type size (iOS default: large), then restore the iPhone's own."),
   ...launchInputShape,
 };
 
@@ -72,25 +79,37 @@ async function deploy(
 
   request.progress?.(`Installing on "${device.name}".`);
   const install = await timed(() => context.devices.installApp(device.udid, build.app.appPath, { signal }));
+  const details = { buildMs: build.durationMs, installMs: install.ms, waitedMs: held.waitedMs };
+  return withAppearance(context, device, input, signal, () => launchAndCheck(context, input, device, build.app, bundleId, details, signal));
+}
+
+async function launchAndCheck(
+  context: ToolContext,
+  input: DeployInput,
+  device: DeviceSummary,
+  app: BuiltApp,
+  bundleId: string,
+  before: Omit<Timings, "launchMs"> & { readonly waitedMs: number },
+  signal: AbortSignal,
+): Promise<ToolResult> {
   // Reports from earlier runs must not be shown as this launch's crash.
-  const processName = build.app.executableName ?? bundleId.split(".").at(-1) ?? bundleId;
-  const before = await crashReportsBefore(context, device, processName, signal);
+  const processName = app.executableName ?? bundleId.split(".").at(-1) ?? bundleId;
+  const reports = await crashReportsBefore(context, device, processName, signal);
   const launch = await timed(() => context.devices.launchApp(device.udid, bundleId, { signal, launch: launchOptions(input) }));
   if (input.waitSeconds > 0) await context.sleep(input.waitSeconds * 1000, signal);
 
-  const timings = { buildMs: build.durationMs, installMs: install.ms, launchMs: launch.ms };
-  const details = [stepsLine(input, timings), ...queueLine(held.waitedMs)];
+  const details = [stepsLine(input, { ...before, launchMs: launch.ms }), ...lookLine(input), ...queueLine(before.waitedMs)];
   const running = launch.value === null ? null : await stillRunning(context, device, launch.value, signal);
   if (running === false) {
-    const crash = await newCrashSection(context, device, processName, before, signal);
+    const crash = await newCrashSection(context, device, processName, reports, signal);
     const when = input.waitSeconds > 0 ? `within ${String(input.waitSeconds)}s of launch` : "right after launch";
     return errorText([`${input.scheme} stopped running ${when} on "${device.name}" (${deviceTraits(device)}).`, ...details, "", crash].join("\n"));
   }
 
   const image = input.takeScreenshot ? await capture(context, device, signal) : undefined;
   const notes = [
-    ...(input.bundleId !== undefined && build.app.bundleId !== null && build.app.bundleId !== input.bundleId
-      ? [`Note: the built app's bundle identifier is ${build.app.bundleId}.`]
+    ...(input.bundleId !== undefined && app.bundleId !== null && app.bundleId !== input.bundleId
+      ? [`Note: the built app's bundle identifier is ${app.bundleId}.`]
       : []),
     ...(running === null ? ["Note: could not confirm that the app is still running."] : []),
   ];
@@ -118,6 +137,14 @@ function stepsLine(input: DeployInput, timings: Timings): string {
     `launch ${seconds(timings.launchMs)}`,
     `waited ${String(input.waitSeconds)}s`,
   ].join(" · ");
+}
+
+function lookLine(input: DeployInput): string[] {
+  const look = [
+    ...(input.appearance === undefined ? [] : [`${input.appearance} mode`]),
+    ...(input.textSize === undefined ? [] : [`text size ${input.textSize}`]),
+  ];
+  return look.length === 0 ? [] : [`Shown in ${look.join(", ")}, for this run only.`];
 }
 
 function queueLine(waitedMs: number): string[] {

@@ -8,7 +8,7 @@ import { sleep } from "../utils/signals.ts";
 
 export type DeviceApi = Pick<
   Devicectl,
-  "listDevices" | "resolveDevice" | "installApp" | "launchApp" | "isProcessRunning" | "screenshot" | "captureConsole" | "crashReportPaths" | "latestCrashReport"
+  "listDevices" | "resolveDevice" | "installApp" | "launchApp" | "isProcessRunning" | "screenshot" | "captureConsole" | "appearance" | "setAppearance" | "crashReportPaths" | "latestCrashReport"
 >;
 export type BuildApi = Pick<XcodeBuild, "build">;
 export type TestApi = Pick<XcodeTest, "test">;
