@@ -35,6 +35,14 @@ describe("server process over stdio", () => {
     client.onerror = (error) => protocolErrors.push(String(error));
 
     const { tools } = await client.listTools();
+    if (process.platform === "linux") {
+      assert.deepEqual(tools.map((tool) => tool.name), ["analyze_xcode_log"]);
+      const analysis = await client.callTool({ name: "analyze_xcode_log", arguments: { log: "error: broken" } });
+      assert.match(JSON.stringify(analysis.content), /Diagnostics/);
+      assert.deepEqual(protocolErrors, []);
+      await client.close();
+      return;
+    }
     const status = await client.callTool({ name: "queue_status", arguments: {} });
     await client.callTool({ name: "list_devices", arguments: {} });
 

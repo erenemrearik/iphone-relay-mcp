@@ -26,7 +26,7 @@ export interface TrimmedLog {
 }
 
 export interface TrimOptions {
-  readonly projectDir: string;
+  readonly projectDir: string | undefined;
   readonly maxDiagnostics?: number;
 }
 
@@ -39,7 +39,7 @@ const TAIL_LINES = 30;
 const MAX_SEEN_KEYS = 2_000;
 
 const LOCATED_ERROR = /^(\/[^:]+):(\d+):(\d+): (?:fatal )?error: (.+)$/;
-const CONTEXT_LINE = /^\s*\d*\s*\|/;
+const CONTEXT_LINE = /^\s*(?:\d+\s*)?\|/;
 const UNDEFINED_SYMBOLS = /^Undefined symbols for architecture \S+:$/;
 const LINKER_ERROR = /^ld: (?!warning)(.+)$/;
 const TOOL_ERROR = /(?:^|: )(?:([\w.-]+): )?error: (.+)$/;
@@ -72,7 +72,7 @@ interface OpenDiagnostic {
 }
 
 export class BuildLogTrimmer {
-  readonly #projectDir: string;
+  readonly #projectDir: string | undefined;
   readonly #maxDiagnostics: number;
   readonly #diagnostics: Diagnostic[] = [];
   readonly #seen = new Set<string>();
@@ -83,7 +83,7 @@ export class BuildLogTrimmer {
   #inputLines = 0;
 
   constructor(options: TrimOptions) {
-    this.#projectDir = withoutPrivate(options.projectDir).replace(/\/+$/, "");
+    this.#projectDir = options.projectDir === undefined ? undefined : withoutPrivate(options.projectDir).replace(/\/+$/, "");
     this.#maxDiagnostics = options.maxDiagnostics ?? DEFAULT_MAX_DIAGNOSTICS;
   }
 
@@ -194,6 +194,7 @@ export class BuildLogTrimmer {
   }
 
   #relative(file: string): string {
+    if (this.#projectDir === undefined) return file;
     const normalized = withoutPrivate(file);
     const prefix = `${this.#projectDir}/`;
     return normalized.startsWith(prefix) ? normalized.slice(prefix.length) : file;
@@ -208,7 +209,7 @@ export function trimBuildLog(log: string, options: TrimOptions): TrimmedLog {
 }
 
 /** Renders a trimmed log as compact text for the agent. */
-export function formatTrimmedLog(trimmed: TrimmedLog): string {
+export function formatTrimmedLog(trimmed: TrimmedLog, options: { offline?: boolean } = {}): string {
   if (trimmed.diagnostics.length === 0) {
     return [
       "Build failed, but no error lines were recognized. Last lines of the log:",
@@ -219,9 +220,12 @@ export function formatTrimmedLog(trimmed: TrimmedLog): string {
   const blocks = trimmed.diagnostics.map((d) =>
     [d.location === null ? d.message : `${d.location}: error: ${d.message}`, ...d.context].join("\n"),
   );
-  const hint = HINTS[trimmed.category];
+  const hint = options.offline && trimmed.category === "device"
+    ? "Check the selected destination and available devices on the Mac that produced this log."
+    : HINTS[trimmed.category];
+  const label = options.offline ? "Diagnostics" : "Build failed";
   return [
-    `Build failed (${trimmed.category}): ${String(total)} error${total === 1 ? "" : "s"}.`,
+    `${label} (${trimmed.category}): ${String(total)} error${total === 1 ? "" : "s"}.`,
     "",
     blocks.join("\n\n"),
     ...(trimmed.omitted > 0 ? ["", `... ${String(trimmed.omitted)} more errors omitted.`] : []),
