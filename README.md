@@ -174,8 +174,8 @@ iOS writes the report about a second after the app dies, so both `deploy_and_ver
 `get_device_logs` note which reports existed before the launch and wait for the new one. The
 agent reads why its own build crashed, not an older crash.
 
-**Small enough to leave on.** Five tools in device mode. Their definitions are 6,615 bytes of
-`tools/list` JSON, about 1,700 tokens in every session. See [context cost](#context-cost).
+**Small enough to leave on.** Five tools in device mode. Their definitions are 7,150 bytes of
+`tools/list` JSON, about 1,800 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
 lines around them and a hint. On real Xcode 27.2 failures, a compile error log goes from
@@ -206,7 +206,7 @@ SDK's server package and `zod`: an install pulls in 4 packages.
 | Tool | Inputs | Example prompt |
 | :--- | :--- | :--- |
 | `list_devices` | none | "Which iPhones can you deploy to?" |
-| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true), launch options | "Build MyApp on my iPhone and show me the home screen." |
+| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true), `appearance?`, `textSize?`, launch options | "Build MyApp on my iPhone and show me the home screen." |
 | `get_device_logs` | `bundleId`, `deviceId?`, `source` (console), `seconds` (5), `lines` (50), `processName?`, `includeLogger` (true), launch options | "The app crashed on launch. What does the log say?" |
 | `test_on_device` | `projectPath`, `scheme`, `deviceId?`, `onlyTesting?`, `timeoutMinutes` (15) | "Run the login tests on my iPhone and fix what fails." |
 | `queue_status` | none | "Is another agent using the iPhone right now?" |
@@ -223,6 +223,13 @@ relaunch anything.
 `Logger` messages appear the way they do in Xcode's console: values marked private are shown in
 clear text, and debug-level messages need `environment: {"OS_ACTIVITY_MODE": "debug"}`. Set
 `includeLogger` to `false` when system frameworks log too much.
+
+`appearance` (`light` or `dark`) and `textSize` (from `extra-small` to
+`accessibility-extra-extra-extra-large`) take the screenshot in that look. iOS has no per-app
+switch for this, so the whole iPhone changes for a few seconds and gets its own settings back
+afterwards, also after a crash or a cancelled call. Two limits: if the server is killed outright
+or the iPhone disconnects before that, you have to change them back in Settings, and Apple's tools
+don't report whether light/dark is set to Automatic, so check that switch if you use it.
 
 `test_on_device` runs the scheme's XCTest and Swift Testing tests and returns the counts plus the
 failing tests only, with message, file and line. `onlyTesting` takes the identifiers it prints,
@@ -261,7 +268,7 @@ are used or not. Measured as the size of the `tools/list` JSON on the same Mac (
 
 | Server | Tools | `tools/list` size | Roughly |
 | :--- | ---: | ---: | ---: |
-| iphone-relay-mcp (device mode) | 5 | 6,615 bytes | ~1,700 tokens |
+| iphone-relay-mcp (device mode) | 5 | 7,150 bytes | ~1,800 tokens |
 | Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
 
 Tokens are estimated at four bytes per token. To measure another server, list its tools with

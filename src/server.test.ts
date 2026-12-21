@@ -22,6 +22,8 @@ function fakeContext(): ToolContext {
       isProcessRunning: notUsed,
       screenshot: notUsed,
       captureConsole: notUsed,
+      appearance: notUsed,
+      setAppearance: notUsed,
       crashReportPaths: notUsed,
       latestCrashReport: notUsed,
     },

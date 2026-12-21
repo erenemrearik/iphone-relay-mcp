@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import { cancellationError, errorCode, RelayError } from "../errors.ts";
 import { run, type ExecResult } from "../utils/exec.ts";
+import { appearanceArgs, parseAppearance, type AppearanceSettings } from "./appearance.ts";
 import {
   mapDeviceError,
   parseCrashFiles,
@@ -139,6 +140,20 @@ export class Devicectl {
     if (!Number.isSafeInteger(pid) || pid <= 0) throw new RelayError("invalid_input", `Not a valid process id: ${String(pid)}`);
     const args = ["device", "info", "processes", "--device", udid, "--filter", `processIdentifier == ${String(pid)}`];
     return parseProcessRunning(await this.#call(args, "Listing processes", QUERY_TIMEOUT_MS, options.signal), pid);
+  }
+
+  /** The phone's current light/dark mode and text size, or null when they cannot be read in full. */
+  async appearance(udid: string, options: CallOptions = {}): Promise<Required<AppearanceSettings> | null> {
+    assertUdid(udid);
+    const args = ["device", "info", "appearance", "--device", udid];
+    return parseAppearance(await this.#call(args, "Reading the appearance", QUERY_TIMEOUT_MS, options.signal));
+  }
+
+  /** Changes the setting for the whole phone; the caller restores it. */
+  async setAppearance(udid: string, settings: AppearanceSettings, options: CallOptions = {}): Promise<void> {
+    assertUdid(udid);
+    const args = ["device", "settings", "appearance", "--device", udid, ...appearanceArgs(settings)];
+    await this.#call(args, "Changing the appearance", QUERY_TIMEOUT_MS, options.signal);
   }
 
   /** Writes a PNG screenshot of the primary display to `destination`. */
