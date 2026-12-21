@@ -26,6 +26,7 @@ function fakeContext(): ToolContext {
       latestCrashReport: notUsed,
     },
     builder: { build: notUsed },
+    tester: { test: notUsed },
     lock: {
       acquire: async (options) => {
         options.onWait?.({ ahead: 1, status: IDLE });
@@ -54,12 +55,12 @@ const firstText = (result: object): string => {
 };
 
 describe("MCP server", () => {
-  test("exposes exactly the four tools with short descriptions and documented inputs", async () => {
+  test("exposes exactly the five tools with short descriptions and documented inputs", async () => {
     const client = await connect();
 
     const { tools } = await client.listTools();
 
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), ["deploy_and_verify", "get_device_logs", "list_devices", "queue_status"]);
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ["deploy_and_verify", "get_device_logs", "list_devices", "queue_status", "test_on_device"]);
     for (const tool of tools) {
       const sentences = (tool.description ?? "").split(/(?<=\.)\s+/).filter(Boolean);
       assert.ok(sentences.length <= 3, `${tool.name} description has ${String(sentences.length)} sentences`);

@@ -86,7 +86,7 @@ or explain the first error.”** If you have multiple devices, specify the phone
 
 Linux and the Glama sandbox expose just **`analyze_xcode_log`**. The tool parses text from
 a previous `xcodebuild` run. It cannot build an app or connect to a phone. On macOS the
-default server keeps its four device tools. Start a separate process with `--logs-only`
+default server keeps its five device tools. Start a separate process with `--logs-only`
 to inspect logs without accessing the device queue.
 
 With Node.js 20+ and npm, run from the repository root:
@@ -174,8 +174,8 @@ iOS writes the report about a second after the app dies, so both `deploy_and_ver
 `get_device_logs` note which reports existed before the launch and wait for the new one. The
 agent reads why its own build crashed, not an older crash.
 
-**Small enough to leave on.** Four tools in device mode. Their definitions are 5,156 bytes of
-`tools/list` JSON, about 1,300 tokens in every session. See [context cost](#context-cost).
+**Small enough to leave on.** Five tools in device mode. Their definitions are 6,615 bytes of
+`tools/list` JSON, about 1,700 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
 lines around them and a hint. On real Xcode 27.2 failures, a compile error log goes from
@@ -208,6 +208,7 @@ SDK's server package and `zod`: an install pulls in 4 packages.
 | `list_devices` | none | "Which iPhones can you deploy to?" |
 | `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true), launch options | "Build MyApp on my iPhone and show me the home screen." |
 | `get_device_logs` | `bundleId`, `deviceId?`, `source` (console), `seconds` (5), `lines` (50), `processName?`, `includeLogger` (true), launch options | "The app crashed on launch. What does the log say?" |
+| `test_on_device` | `projectPath`, `scheme`, `deviceId?`, `onlyTesting?`, `timeoutMinutes` (15) | "Run the login tests on my iPhone and fix what fails." |
 | `queue_status` | none | "Is another agent using the iPhone right now?" |
 
 `bundleId` is optional for `deploy_and_verify`: it is read from the build settings when you
@@ -223,7 +224,11 @@ relaunch anything.
 clear text, and debug-level messages need `environment: {"OS_ACTIVITY_MODE": "debug"}`. Set
 `includeLogger` to `false` when system frameworks log too much.
 
-Both tools that launch the app take the same optional launch options: `launchArguments`,
+`test_on_device` runs the scheme's XCTest and Swift Testing tests and returns the counts plus the
+failing tests only, with message, file and line. `onlyTesting` takes the identifiers it prints,
+so an agent can rerun just what failed. The scheme needs a test target.
+
+`deploy_and_verify` and `get_device_logs` take the same optional launch options: `launchArguments`,
 `environment` and `openUrl`, a deep link that the app opens at launch. An agent can go straight
 to the screen it changed ("open myapp://item/42 and show me the result") or start the app in
 another language with `["-AppleLanguages", "(tr)"]`.
@@ -256,7 +261,7 @@ are used or not. Measured as the size of the `tools/list` JSON on the same Mac (
 
 | Server | Tools | `tools/list` size | Roughly |
 | :--- | ---: | ---: | ---: |
-| iphone-relay-mcp (device mode) | 4 | 5,156 bytes | ~1,300 tokens |
+| iphone-relay-mcp (device mode) | 5 | 6,615 bytes | ~1,700 tokens |
 | Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
 
 Tokens are estimated at four bytes per token. To measure another server, list its tools with
@@ -267,7 +272,7 @@ any MCP client and count the bytes of the JSON.
 | | iphone-relay-mcp | [Xcode 27 MCP](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode) | [MobileBuildMCP](https://github.com/getsentry/MobileBuildMCP) | [mobile-mcp](https://github.com/mobile-next/mobile-mcp) | [iphone-control](https://github.com/Derrors/iphone-control) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Focus | Build, run, check and debug on a physical iPhone | Xcode itself: projects, builds, previews, tests | Full Xcode workflow, formerly XcodeBuildMCP | UI automation on iOS and Android | Driving a physical iPhone or iPad |
-| Tool surface | 4 device tools or 1 standalone log tool | 54 tools | Up to 82 tools in 15 workflows; simulator tools on by default | UI focused | Device control |
+| Tool surface | 5 device tools or 1 standalone log tool | 54 tools | Up to 82 tools in 15 workflows; simulator tools on by default | UI focused | Device control |
 | Builds your Xcode project onto a physical iPhone | Yes | Through Xcode | Yes | No, installs a built app | No |
 | Taps on a physical iPhone | No, pair it with iphone-control | No, simulators only | Simulator UI automation | Yes, with WebDriverAgent | Yes |
 | Needs Xcode open | No | Yes, or headless mode with `sudo` | No | No | No |

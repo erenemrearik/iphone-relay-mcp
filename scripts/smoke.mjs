@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
-const EXPECTED_TOOLS = ["deploy_and_verify", "get_device_logs", "list_devices", "queue_status"];
+const EXPECTED_TOOLS = ["deploy_and_verify", "get_device_logs", "list_devices", "queue_status", "test_on_device"];
 const TIMEOUT_MS = 120_000;
 
 const [command, ...args] = process.argv.length > 2 ? process.argv.slice(2) : [process.execPath, "dist/index.js"];

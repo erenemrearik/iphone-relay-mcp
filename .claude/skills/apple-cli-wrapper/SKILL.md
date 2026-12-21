@@ -154,6 +154,19 @@ xcodebuild
   `<derivedData>/Build/Products/Debug-iphoneos/`.
 - Exit code 65 means the build failed; read the trimmed log, not the code.
 
+### Tests **[verified on iPhone, Xcode 27.2, 2026-12-22]**
+
+- `xcodebuild ... -resultBundlePath <new path> -collect-test-diagnostics never test`, then
+  `xcrun xcresulttool get test-results tests --path <bundle>` for JSON on stdout. Without
+  `never`, a failure starts a sysdiagnose of the phone.
+- Exit 65 covers failed tests and failed builds; a failed build still leaves a readable bundle with
+  no test cases. Exit 66 with "is not currently configured for the test action" means no test
+  target. An `-only-testing` filter that matches nothing exits 0 with zero tests.
+- `-only-testing` needs the parentheses of Swift Testing functions (`Target/adds()`); XCTest methods
+  work without. `nodeIdentifierURL` carries the right form.
+- A crash marks every test that was running in the process as failed with the same `Crash:` message.
+- `duration` strings are localized (`0,019s`); do not parse them.
+
 ## 4. Smart Log Trimmer
 
 Goal: hand the agent only what it needs to fix the build. Keep:

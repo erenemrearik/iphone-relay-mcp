@@ -47,7 +47,7 @@ describe("server process over stdio", () => {
     await client.callTool({ name: "list_devices", arguments: {} });
 
     assert.deepEqual(protocolErrors, []);
-    assert.equal(tools.length, 4);
+    assert.equal(tools.length, 5);
     assert.deepEqual(status.content, [{ type: "text", text: "Device idle. No jobs waiting." }]);
     await client.close();
   });

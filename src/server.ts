@@ -9,13 +9,14 @@ import { getDeviceLogs, LOGS_DESCRIPTION, logsInputShape } from "./tools/getDevi
 import { LIST_DESCRIPTION, listDevices } from "./tools/listDevices.ts";
 import { QUEUE_DESCRIPTION, queueStatus } from "./tools/queueStatus.ts";
 import { errorText, type ToolResult } from "./tools/result.ts";
+import { TEST_DESCRIPTION, testInputShape, testOnDevice } from "./tools/testOnDevice.ts";
 import { linkSignals } from "./utils/signals.ts";
 
 export const SERVER_NAME = "iphone-relay-mcp";
 
 const INSTRUCTIONS =
   "Tools for a physical iPhone connected to this Mac. After changing app code, call deploy_and_verify " +
-  "to build, install, launch and see the screen; call get_device_logs when the app crashes or misbehaves.";
+  "to build, install, launch and see the screen, or test_on_device to run its tests; call get_device_logs when the app crashes or misbehaves.";
 
 const SHUTTING_DOWN = "The iphone-relay-mcp server is shutting down. Retry the request when it is back.";
 
@@ -54,7 +55,7 @@ export function createLogServer(): McpServer {
   return server;
 }
 
-/** Registers the four tools. The context is injected so tests can run the server on fakes. */
+/** Registers the device tools. The context is injected so tests can run the server on fakes. */
 export function createServer(context: ToolContext, options: ServerOptions = {}): RelayServer {
   const server = new McpServer({ name: SERVER_NAME, version: packageVersion() }, { instructions: INSTRUCTIONS });
   const stopping = new AbortController();
@@ -78,6 +79,7 @@ export function createServer(context: ToolContext, options: ServerOptions = {}):
     };
   const deploy = track(deployAndVerify(context));
   const logs = track(getDeviceLogs(context));
+  const tests = track(testOnDevice(context));
   const devices = track(listDevices(context));
   const queue = track(queueStatus(context));
 
@@ -105,6 +107,16 @@ export function createServer(context: ToolContext, options: ServerOptions = {}):
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     },
     (input, ctx) => logs(input, ctx),
+  );
+  server.registerTool(
+    "test_on_device",
+    {
+      title: "Test on device",
+      description: TEST_DESCRIPTION,
+      inputSchema: z.object(testInputShape),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input, ctx) => tests(input, ctx),
   );
   server.registerTool(
     "queue_status",
