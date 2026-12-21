@@ -40,22 +40,32 @@ try {
 
   const server = client.getServerVersion();
   const { tools } = await client.listTools();
-  const queue = await client.callTool({ name: "queue_status", arguments: {} });
-  const devices = await client.callTool({ name: "list_devices", arguments: {} });
-  await client.close();
+  if (process.platform === "linux" || args.includes("--logs-only")) {
+    assert.deepEqual(tools.map((tool) => tool.name), ["analyze_xcode_log"]);
+    const result = await client.callTool({
+      name: "analyze_xcode_log",
+      arguments: { log: "/src/App.swift:3:1: error: undefined name\n** BUILD FAILED **" },
+    });
+    assert.match(result.content[0]?.text ?? "", /Diagnostics \(compile\): 1 error/);
+    await client.close();
+  } else {
+    const queue = await client.callTool({ name: "queue_status", arguments: {} });
+    const devices = await client.callTool({ name: "list_devices", arguments: {} });
+    await client.close();
 
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), EXPECTED_TOOLS);
+    assert.match(queue.content[0]?.text ?? "", /^Device idle/);
+    // CI runners have no iPhone and may lack a working CoreDevice service, so an error result is
+    // fine here; what matters is that the tool answers with text and the protocol stays clean.
+    assert.equal(devices.content[0]?.type, "text");
+    console.error(`smoke: list_devices said: ${(devices.content[0]?.text ?? "").split("\n")[0]}`);
+  }
   assert.equal(server?.name, "iphone-relay-mcp");
   assert.equal(server?.version, pkg.version);
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), EXPECTED_TOOLS);
-  assert.match(queue.content[0]?.text ?? "", /^Device idle/);
-  // CI runners have no iPhone and may lack a working CoreDevice service, so an error result is
-  // fine here; what matters is that the tool answers with text and the protocol stays clean.
-  assert.equal(devices.content[0]?.type, "text");
   assert.deepEqual(protocolErrors, []);
   assert.match(stderr, /Ready on stdio/);
 
-  console.error(`smoke: ok, ${server.name} ${server.version} on Node ${process.versions.node}, ${tools.length} tools`);
-  console.error(`smoke: list_devices said: ${(devices.content[0]?.text ?? "").split("\n")[0]}`);
+  console.error(`smoke: ok, ${server.name} ${server.version} on Node ${process.versions.node}, ${tools.length} tool(s)`);
 } finally {
   clearTimeout(timer);
   await rm(home, { recursive: true, force: true });

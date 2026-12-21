@@ -1,8 +1,8 @@
 {
   "name": "iphone-relay-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "mcpName": "io.github.erenemrearik/iphone-relay-mcp",
-  "description": "MCP server that lets AI coding agents build, install, launch, screenshot and read logs on a physical iPhone, with a multi-agent device queue.",
+  "description": "MCP server that lets AI coding agents build, install, launch, screenshot and read logs on a physical iPhone, with a multi-agent device queue. Analyze captured Xcode logs separately on Linux or macOS.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -34,7 +34,8 @@
     "LICENSE"
   ],
   "os": [
-    "darwin"
+    "darwin",
+    "linux"
   ],
   "engines": {
     "node": ">=20"
@@ -46,7 +47,7 @@
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run typecheck && npm test && npm run build && npm run smoke",
     "test:integration": "IPHONE_RELAY_INTEGRATION=1 node --test src/apple/integration.test.ts",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs && node scripts/smoke.mjs node dist/index.js --logs-only"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",

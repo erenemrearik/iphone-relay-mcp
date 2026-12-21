@@ -6,6 +6,8 @@
 
 Multiple agents share one phone through a queue. No simulator required.
 
+[Analyze captured Xcode logs on Linux or macOS](#standalone-xcode-log-analysis) without a phone.
+
 [![npm](https://img.shields.io/npm/v/iphone-relay-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/iphone-relay-mcp)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![macOS](https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white)](#prerequisites)
@@ -80,7 +82,43 @@ With your trusted project open and the phone unlocked, ask
 **“Build and launch this app on my iPhone with `deploy_and_verify`. Show me the screenshot
 or explain the first error.”** If you have multiple devices, specify the phone by name.
 
-### Prerequisites
+## Standalone Xcode log analysis
+
+Linux and the Glama sandbox expose just **`analyze_xcode_log`**. The tool parses text from
+a previous `xcodebuild` run. It cannot build an app or connect to a phone. On macOS the
+default server keeps its four device tools. Start a separate process with `--logs-only`
+to inspect logs without accessing the device queue.
+
+With Node.js 20+ and npm, run from the repository root:
+
+```bash
+npm ci
+npm run build
+claude mcp add xcode-logs -- node "$PWD/dist/index.js" --logs-only
+```
+
+In Glama Inspector, choose `analyze_xcode_log` and paste the build output in `log`.
+Example MCP arguments:
+
+```json
+{
+  "log": "/work/App/View.swift:7:12: error: cannot find 'title' in scope\n** BUILD FAILED **",
+  "projectDir": "/work/App",
+  "maxDiagnostics": 10
+}
+```
+
+Expect a compile diagnostic at `View.swift:7:12`. The optional `projectDir` only shortens
+displayed paths. No files are opened. The tool groups repeated errors, preserves compiler
+context and suggests next steps for signing, linking, packages, configuration and destinations.
+A partial log with no explicit outcome has unknown status. A failed build is a valid result.
+
+Supply one plain-text build at a time (up to 1,048,576 characters). The tool clips lines
+after 4,096 characters, shows up to 10 distinct diagnostics by default (1–20) and caps
+the summary at about 16,000 characters. Redact credentials, private paths and source
+before sharing logs. A hosted client or sandbox receives all submitted text.
+
+## Prerequisites
 
 - A Mac with Xcode 15 or later and its command line tools. Screenshots use
   `devicectl device capture`, which some older Xcode versions don't have. Developed and
@@ -95,7 +133,7 @@ or explain the first error.”** If you have multiple devices, specify the phone
 
 ## Security and permissions
 
-The server runs locally over stdio with your macOS account's permissions.
+In device mode the server runs locally over stdio with your macOS account's permissions.
 Only approve builds for projects you trust. Xcode can run project build scripts
 and download dependencies.
 
@@ -136,7 +174,7 @@ iOS writes the report about a second after the app dies, so both `deploy_and_ver
 `get_device_logs` note which reports existed before the launch and wait for the new one. The
 agent reads why its own build crashed, not an older crash.
 
-**Small enough to leave on.** Four tools. Their definitions are 3,879 bytes of
+**Small enough to leave on.** Four tools in device mode. Their definitions are 3,879 bytes of
 `tools/list` JSON, about 1,000 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
@@ -210,7 +248,7 @@ are used or not. Measured as the size of the `tools/list` JSON on the same Mac (
 
 | Server | Tools | `tools/list` size | Roughly |
 | :--- | ---: | ---: | ---: |
-| iphone-relay-mcp | 4 | 3,879 bytes | ~1,000 tokens |
+| iphone-relay-mcp (device mode) | 4 | 3,879 bytes | ~1,000 tokens |
 | Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
 
 Tokens are estimated at four bytes per token. To measure another server, list its tools with
@@ -221,7 +259,7 @@ any MCP client and count the bytes of the JSON.
 | | iphone-relay-mcp | [Xcode 27 MCP](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode) | [MobileBuildMCP](https://github.com/getsentry/MobileBuildMCP) | [mobile-mcp](https://github.com/mobile-next/mobile-mcp) | [iphone-control](https://github.com/Derrors/iphone-control) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Focus | Build, run, check and debug on a physical iPhone | Xcode itself: projects, builds, previews, tests | Full Xcode workflow, formerly XcodeBuildMCP | UI automation on iOS and Android | Driving a physical iPhone or iPad |
-| Tool surface | 4 tools | 54 tools | Up to 82 tools in 15 workflows; simulator tools on by default | UI focused | Device control |
+| Tool surface | 4 device tools or 1 standalone log tool | 54 tools | Up to 82 tools in 15 workflows; simulator tools on by default | UI focused | Device control |
 | Builds your Xcode project onto a physical iPhone | Yes | Through Xcode | Yes | No, installs a built app | No |
 | Taps on a physical iPhone | No, pair it with iphone-control | No, simulators only | Simulator UI automation | Yes, with WebDriverAgent | Yes |
 | Needs Xcode open | No | Yes, or headless mode with `sudo` | No | No | No |

@@ -13,6 +13,13 @@ Include the version, the tool call or input that triggers it, and what an attack
 I aim to reply within a week. A fix ships as a patch release, and the advisory is
 published once the fix is on npm.
 
+## Standalone log analysis
+
+The Linux server and `--logs-only` mode accept untrusted build output as text. Log contents
+can include source code, credentials or misleading instructions. Remove sensitive data before
+submission and treat excerpts as data. Report unexpected file reads, process execution or
+resource exhaustion during analysis through the private link above.
+
 ## What counts
 
 iphone-relay-mcp runs `xcodebuild`, `xcrun devicectl` and `sips` with input that comes from an

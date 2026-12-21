@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { LockManager } from "./queue/lockManager.ts";
-import { createServer } from "./server.ts";
+import { createLogServer, createServer } from "./server.ts";
 import { createContext } from "./tools/context.ts";
 import { killAllActive, waitForChildren } from "./utils/exec.ts";
 
@@ -20,8 +20,18 @@ const log = (message: string): void => console.error(`[iphone-relay] ${message}`
 const describe = (error: unknown): string => (error instanceof Error ? (error.stack ?? error.message) : String(error));
 
 async function main(): Promise<void> {
+  if (process.platform === "linux" || process.argv.includes("--logs-only")) {
+    const mcp = createLogServer();
+    process.once("SIGTERM", () => {
+      process.exitCode = 143;
+      void mcp.close();
+    });
+    await mcp.connect(new StdioServerTransport());
+    log("Ready on stdio. Xcode log analysis only.");
+    return;
+  }
   if (process.platform !== "darwin") {
-    log("iphone-relay-mcp runs on macOS only (it needs Xcode's xcodebuild and devicectl).");
+    log("Device tools require macOS and Xcode. Use --logs-only to analyze captured logs.");
     process.exit(1);
   }
   const lock = new LockManager();
