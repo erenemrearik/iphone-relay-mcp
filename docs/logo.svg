@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>iPhone Relay MCP</title>
+  <rect width="256" height="256" rx="56" fill="#111C38"/>
+  <rect x="68.5" y="29.5" width="119" height="198" rx="24" stroke="#F5FBFF" stroke-width="12"/>
+  <path d="M115 51h27M110 206h37" stroke="#F5FBFF" stroke-width="11"/>
+  <path d="M33 103h110M121 81l23 22-23 22" stroke="#4FE3C1" stroke-width="14"/>
+  <path d="M224 153H114M136 131l-23 22 23 22" stroke="#7AA7FF" stroke-width="14"/>
+</svg>
