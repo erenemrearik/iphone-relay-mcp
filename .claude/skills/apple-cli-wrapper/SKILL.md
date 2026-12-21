@@ -173,6 +173,8 @@ xcodebuild
 - `-only-testing` needs the parentheses of Swift Testing functions (`Target/adds()`); XCTest methods
   work without. `nodeIdentifierURL` carries the right form.
 - A crash marks every test that was running in the process as failed with the same `Crash:` message.
+- UI tests give the same JSON with `nodeType` "UI test bundle". An app that crashes during one is reported
+  as `<bundle id> crashed`, without a source location.
 - `duration` strings are localized (`0,019s`); do not parse them.
 
 ## 4. Smart Log Trimmer

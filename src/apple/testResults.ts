@@ -97,6 +97,11 @@ function groupByMessage(failures: readonly TestFailure[]): TestFailure[] {
   return [...groups.values()];
 }
 
+/** Xcode reports `Crash: App at f()` for a crash in unit tests and `com.example.App crashed` in UI tests. */
+export function isCrash(failure: TestFailure): boolean {
+  return failure.location === null && /^Crash: |^\S+ crashed$/.test(failure.message);
+}
+
 export function formatFailures(report: TestReport, projectDir: string): string {
   const shown = report.failures.slice(0, MAX_FAILURES).map((failure) => formatFailure(failure, projectDir));
   const omitted = report.failures.length - shown.length;
