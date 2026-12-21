@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/logo.png" width="96" height="96" alt="">
+
 # iPhone Relay MCP
 
 **Build, install and debug iOS apps on a real iPhone with Claude Code, Cursor or Codex.**
@@ -341,4 +343,4 @@ npm run typecheck && npm test
 
 ## License
 
-[MIT](LICENSE) Â© Eren Emre ArÄ±k
+[MIT](LICENSE) © Eren Emre Arık
