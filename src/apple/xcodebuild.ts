@@ -5,6 +5,7 @@ import { z } from "zod";
 import { cancellationError, RelayError } from "../errors.ts";
 import { defaultRelayHome } from "../queue/lockManager.ts";
 import { run } from "../utils/exec.ts";
+import { resolveInside } from "../utils/pathSafety.ts";
 import { assertUdid, type Runner } from "./devicectl.ts";
 import { BuildLogTrimmer, type TrimmedLog } from "./logTrimmer.ts";
 
@@ -71,7 +72,7 @@ export async function resolveProject(projectPath: string): Promise<ResolvedProje
 export function derivedDataPath(projectPath: string, root: string = join(defaultRelayHome(), "DerivedData")): string {
   const hash = createHash("sha256").update(projectPath).digest("hex").slice(0, 8);
   const name = basename(projectPath, extname(projectPath)).replace(/[^A-Za-z0-9_-]/g, "_");
-  return join(root, `${name}-${hash}`);
+  return resolveInside(root, `${name}-${hash}`);
 }
 
 export function buildArgs(project: ProjectRef, scheme: string, udid: string, configuration: string, derivedData: string): string[] {
@@ -168,7 +169,7 @@ export class XcodeBuild {
     const fromSettings = result.exitCode === 0 ? parseBuiltApp(parseSettingsOutput(result.stdout), scheme) : null;
     if (fromSettings !== null && (await exists(fromSettings.appPath))) return fromSettings;
 
-    const productsDir = join(derivedData, "Build", "Products", `${configuration}-iphoneos`);
+    const productsDir = resolveInside(derivedData, "Build", "Products", `${configuration}-iphoneos`);
     const apps = (await readdir(productsDir).catch(() => [])).filter((name) => name.endsWith(".app"));
     const only = apps.length === 1 ? apps[0] : undefined;
     if (only !== undefined) return { appPath: join(productsDir, only), bundleId: null, executableName: basename(only, ".app") };

@@ -289,6 +289,24 @@ describe("LockManager", () => {
     assert.equal((await manager().status()).state, "idle");
   });
 
+  test("keeps the whole queue inside a relocated IPHONE_RELAY_HOME", async () => {
+    const home = join(dir, "Dış Disk", "relay home");
+    const previous = process.env["IPHONE_RELAY_HOME"];
+    process.env["IPHONE_RELAY_HOME"] = `${home}/`;
+    try {
+      const relocated = new LockManager(FAST);
+      const lock = await relocated.acquire({ label: "Relocated" });
+      assert.deepEqual(await readdir(home), ["lock.json"]);
+      assert.equal((await relocated.status()).holder?.label, "Relocated");
+      await lock.release();
+    } finally {
+      if (previous === undefined) delete process.env["IPHONE_RELAY_HOME"];
+      else process.env["IPHONE_RELAY_HOME"] = previous;
+    }
+    assert.deepEqual(await readdir(dir), ["Dış Disk"]);
+    assert.deepEqual(await readdir(home), ["lock.json"]);
+  });
+
   test("rejects an empty label", async () => {
     await assert.rejects(manager().acquire({ label: "  " }), (e: unknown) => isRelayError(e, "invalid_input"));
   });
