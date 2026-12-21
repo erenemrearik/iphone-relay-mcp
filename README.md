@@ -1,27 +1,115 @@
 <div align="center">
 
-# iphone-relay-mcp
+# iPhone Relay MCP
 
-**Let your AI agents build, install and check your app on your real iPhone. One phone, several agents, taking turns.**
+**Build, install and debug iOS apps on a real iPhone with Claude Code, Cursor or Codex.**
+
+Multiple agents share one phone through a queue. No simulator required.
 
 [![npm](https://img.shields.io/npm/v/iphone-relay-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/iphone-relay-mcp)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![macOS](https://img.shields.io/badge/platform-macOS-000000?logo=apple&logoColor=white)](#prerequisites)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Native dependencies: 0](https://img.shields.io/badge/native%20deps-0-brightgreen)](#why-iphone-relay-mcp)
+[![iPhone Relay on Glama](https://glama.ai/mcp/servers/erenemrearik/iphone-relay-mcp/badges/score.svg)](https://glama.ai/mcp/servers/erenemrearik/iphone-relay-mcp)
 
 <img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/demo.gif" width="720" alt="Two agents share one iPhone. The first deploy crashes and deploy_and_verify returns the crash report pointing at ContentView.todaysPick. After the fix, the second deploy returns a screenshot of the app.">
 
 </div>
 
+One call to `deploy_and_verify` builds and launches your app, then returns a 512 px
+screenshot, a crash report or a short build error. In one [compiler failure](#why-iphone-relay-mcp),
+the agent received 25 lines instead of 382.
+
+## Quick start
+
+On a Mac with **Node.js 20+**, Xcode and a paired iPhone, choose **one** client below.
+[First time deploying to this phone?](#prerequisites) Check signing and Developer Mode first.
+
+### Claude Code
+
+```bash
+claude mcp add iphone-relay -- npx -y iphone-relay-mcp
+```
+
+### Cursor
+
+Add this entry to `~/.cursor/mcp.json`. If the file already has an `mcpServers` object,
+merge the `iphone-relay` entry into it. Windsurf uses the same JSON in `~/.codeium/windsurf/mcp_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "iphone-relay": {
+      "command": "npx",
+      "args": ["-y", "iphone-relay-mcp"]
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+Open **Settings → Developer → Edit Config** on macOS. Merge this entry into
+`~/Library/Application Support/Claude/claude_desktop_config.json`, then quit and reopen Claude.
+
+```json
+{
+  "mcpServers": {
+    "iphone-relay": {
+      "command": "npx",
+      "args": ["-y", "iphone-relay-mcp"]
+    }
+  }
+}
+```
+
+### Codex
+
+```bash
+codex mcp add iphone-relay -- npx -y iphone-relay-mcp
+```
+
+### Try it
+
+Start a new session and ask **“Which iPhones can you deploy to? Use `list_devices`.”**
+Check the device name and connection before you deploy. If the list is empty,
+see [Troubleshooting](#troubleshooting).
+
+With your trusted project open and the phone unlocked, ask
+**“Build and launch this app on my iPhone with `deploy_and_verify`. Show me the screenshot
+or explain the first error.”** If you have multiple devices, specify the phone by name.
+
+### Prerequisites
+
+- A Mac with Xcode 15 or later and its command line tools. Screenshots use
+  `devicectl device capture`, which some older Xcode versions don't have. Developed and
+  tested on Xcode 27.2.
+- An iPhone with Developer Mode on: Settings > Privacy & Security > Developer Mode.
+- The iPhone paired with the Mac: connect it by USB and tap **Trust**. To use Wi-Fi later,
+  pair it once in Xcode under Window > Devices and Simulators.
+- The project's signing set up once in Xcode (a team under Signing & Capabilities).
+
 > Tested end to end with Xcode 27.2 on a physical iPhone 17 Pro (iOS 27.2.1) over USB and
 > Wi-Fi, and on an iOS Simulator.
 
-An MCP server for Claude Code, Cursor, Codex and Windsurf. Your agent calls one tool, and
-the app is built with `xcodebuild`, installed and launched on your iPhone with
-`xcrun devicectl`, and comes back as a 512 px screenshot. If the build fails, the agent gets
-the compiler errors, not 400 lines of build log. If the app crashes, it gets the crash report
-from that run.
+## Security and permissions
+
+The server runs locally over stdio with your macOS account's permissions.
+Only approve builds for projects you trust. Xcode can run project build scripts
+and download dependencies.
+
+| Action | What the server accesses |
+| --- | --- |
+| Discover and deploy | `xcrun devicectl` lists devices, installs the built app and launches it. Console capture relaunches the app. |
+| Build | `xcodebuild` reads the project and uses your signing setup. Build artifacts persist under `~/.iphone-relay/DerivedData/` by default. |
+| Coordinate sessions | The queue stores state in `~/.iphone-relay/lock.json`. Set `IPHONE_RELAY_HOME` consistently across agents to relocate the queue and build cache. |
+| Capture output | `sips` resizes screenshots. The server removes temporary capture files during cleanup. |
+
+Screenshots can include notifications. Console logs, crash reports and compiler excerpts can
+contain private data. Your MCP client receives these results and may forward them to its model
+provider. Use a test account and set `takeScreenshot` to `false` for sensitive screens.
+[Report security issues privately](SECURITY.md).
 
 ## Why a real iPhone
 
@@ -53,7 +141,7 @@ agent reads why its own build crashed, not an older crash.
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
 lines around them and a hint. On real Xcode 27.2 failures, a compile error log goes from
-382 lines to 25 (98.4% smaller) and a linker error from 367 lines to 11 (99.2% smaller).
+382 lines to 25 (93.5% fewer lines) and a linker error from 367 lines to 11 (97.0% fewer lines).
 This is what the agent sees for a linker failure:
 
 ```text
@@ -74,59 +162,6 @@ Hint: Check that every referenced symbol's framework or library is linked to the
 `xcrun devicectl` and `sips`. Nothing is installed on the phone except your app, Xcode
 doesn't need to be open, and there is no `sudo` step. The only npm dependencies are the MCP
 SDK's server package and `zod`: an install pulls in 4 packages.
-
-## Quick start
-
-### Prerequisites
-
-- A Mac with Xcode 15 or later and its command line tools. Screenshots use
-  `devicectl device capture`, which some older Xcode versions don't have. Developed and
-  tested on Xcode 27.2.
-- An iPhone with Developer Mode on: Settings > Privacy & Security > Developer Mode.
-- The iPhone paired with the Mac: connect it by USB and tap **Trust**. To use Wi-Fi later,
-  pair it once in Xcode under Window > Devices and Simulators.
-- The project's signing set up once in Xcode (a team under Signing & Capabilities).
-
-### Add it to your agent
-
-**Claude Code**
-
-```bash
-claude mcp add iphone-relay -- npx -y iphone-relay-mcp
-```
-
-**Cursor** (`~/.cursor/mcp.json`) and **Windsurf** (`~/.codeium/windsurf/mcp_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "iphone-relay": {
-      "command": "npx",
-      "args": ["-y", "iphone-relay-mcp"]
-    }
-  }
-}
-```
-
-**Codex** (`~/.codex/config.toml`)
-
-```toml
-[mcp_servers.iphone-relay]
-command = "npx"
-args = ["-y", "iphone-relay-mcp"]
-```
-
-### Run from a clone
-
-```bash
-git clone https://github.com/erenemrearik/iphone-relay-mcp.git
-cd iphone-relay-mcp
-npm install && npm run build
-claude mcp add iphone-relay -- node "$PWD/dist/index.js"
-```
-
-For other clients, use `node` as the command and the absolute path to `dist/index.js` as the
-only argument.
 
 ## Tools
 
@@ -239,6 +274,18 @@ gives up, raise its MCP tool timeout.
 **Another agent is holding the device.** Call `queue_status` to see who holds it and for how
 long. If that process crashed, its turn expires after 180 seconds.
 
+## Run from a clone
+
+```bash
+git clone https://github.com/erenemrearik/iphone-relay-mcp.git
+cd iphone-relay-mcp
+npm install && npm run build
+claude mcp add iphone-relay -- node "$PWD/dist/index.js"
+```
+
+For other clients, use `node` as the command and the absolute path to `dist/index.js` as the
+only argument.
+
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the
@@ -256,4 +303,4 @@ npm run typecheck && npm test
 
 ## License
 
-[MIT](LICENSE) © Eren Emre Arık
+[MIT](LICENSE) Â© Eren Emre ArÄ±k
