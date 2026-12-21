@@ -15,6 +15,7 @@ import {
   type CrashFile,
 } from "./devicectlParse.ts";
 import { filterConsoleLines } from "./deviceLogs.ts";
+import { launchArgs, LOGGER_ENVIRONMENT, type LaunchOptions } from "./launchOptions.ts";
 
 export type { DeviceSummary } from "./devicectlParse.ts";
 export type Runner = typeof run;
@@ -41,9 +42,15 @@ export interface CrashReportOptions extends CallOptions {
   readonly excluding?: ReadonlySet<string>;
 }
 
-export interface ConsoleOptions extends CallOptions {
+export interface LaunchCallOptions extends CallOptions {
+  readonly launch?: LaunchOptions;
+}
+
+export interface ConsoleOptions extends LaunchCallOptions {
   readonly seconds: number;
   readonly maxLines: number;
+  /** Also capture `os_log` and `Logger` messages. Default true. */
+  readonly includeLogger?: boolean;
 }
 
 export interface ConsoleCapture {
@@ -119,10 +126,10 @@ export class Devicectl {
   }
 
   /** Relaunches the app (terminating a running instance) and returns its pid when reported. */
-  async launchApp(udid: string, bundleId: string, options: CallOptions = {}): Promise<number | null> {
+  async launchApp(udid: string, bundleId: string, options: LaunchCallOptions = {}): Promise<number | null> {
     assertUdid(udid);
     assertBundleId(bundleId);
-    const args = ["device", "process", "launch", "--device", udid, "--terminate-existing", bundleId];
+    const args = ["device", "process", "launch", "--device", udid, "--terminate-existing", ...launchArgs(bundleId, options.launch)];
     return parseLaunchedPid(await this.#call(args, "Launching the app", LAUNCH_TIMEOUT_MS, options.signal));
   }
 
@@ -148,13 +155,15 @@ export class Devicectl {
 
   /**
    * Relaunches the app with its stdout and stderr attached for `seconds`, then stops devicectl
-   * (the app may be terminated with it). Captures `print` and fatal error output; `os_log` /
-   * `Logger` messages do not go to these streams.
+   * (the app may be terminated with it). Captures `print` and fatal error output, plus `os_log` /
+   * `Logger` messages, which iOS mirrors to stderr when the app is launched the way Xcode does.
    */
   async captureConsole(udid: string, bundleId: string, options: ConsoleOptions): Promise<ConsoleCapture> {
     assertUdid(udid);
     assertBundleId(bundleId);
     assertSeconds(options.seconds);
+    const environment = { ...(options.includeLogger === false ? {} : LOGGER_ENVIRONMENT), ...options.launch?.environment };
+    const launch = launchArgs(bundleId, { ...options.launch, environment });
     const lines: string[] = [];
     let launched = false;
     const collect = (line: string): void => {
@@ -169,7 +178,7 @@ export class Devicectl {
     if (options.signal?.aborted === true) forward();
     const timer = setTimeout(() => stop.abort(), options.seconds * 1000);
     try {
-      const args = ["devicectl", "device", "process", "launch", "--device", udid, "--terminate-existing", "--console", bundleId];
+      const args = ["devicectl", "device", "process", "launch", "--device", udid, "--terminate-existing", "--console", ...launch];
       const result = await this.#run("xcrun", args, {
         timeoutMs: options.seconds * 1000 + CONSOLE_GRACE_MS,
         signal: stop.signal,
@@ -231,7 +240,11 @@ export class Devicectl {
     const dir = await mkdtemp(join(tmpdir(), "iphone-relay-"));
     try {
       const jsonPath = join(dir, "result.json");
-      const result = await this.#run("xcrun", ["devicectl", ...args, "--quiet", "--json-output", jsonPath], {
+      // Everything after "--" is for the launched app, so devicectl's own flags go before it.
+      const separator = args.indexOf("--");
+      const end = separator === -1 ? args.length : separator;
+      const command = ["devicectl", ...args.slice(0, end), "--quiet", "--json-output", jsonPath, ...args.slice(end)];
+      const result = await this.#run("xcrun", command, {
         timeoutMs,
         ...(signal === undefined ? {} : { signal }),
       });

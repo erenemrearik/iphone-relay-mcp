@@ -110,12 +110,18 @@ xcrun devicectl device copy from              --device <udid> --domain-type syst
 - `process launch --console` attaches the app's stdout and **blocks until the app exits**;
   signals sent to `devicectl` are forwarded to the app **[verified from help text]**. Never
   use `--console` inside `deploy_and_verify`.
+- `process launch` takes `--environment-variables <JSON>`, `--payload-url <url>` and app
+  arguments after `--`; `--quiet --json-output` must come before that `--`. A URL whose scheme no
+  app handles still exits 0 **[verified on iPhone, 2026-12-22]**.
 - Device logs: `devicectl` has no general syslog stream. `get_device_logs` uses both:
   - a bounded `process launch --console` run. App `print` output arrives on stdout and Swift
     fatal errors on stderr, each line ending in `\r` (it is a pseudo-terminal). devicectl adds
     its own lines ("Launched application with ...", "Waiting for the application to
     terminate...", "App terminated due to signal 5.") and exits by itself when the app dies
-    **[verified on a simulator]**. `os_log` / `Logger` output is not on these streams.
+    **[verified on a simulator]**. `os_log` / `Logger` output is on stderr only when the app is
+    launched with `OS_ACTIVITY_DT_MODE=enable`, as Xcode does; private values are then shown in
+    clear text, and debug-level messages also need `OS_ACTIVITY_MODE=debug` **[verified on
+    iPhone, 2026-12-22]**.
   - the newest `.ips` crash report: line 1 is a JSON header (`app_name`, `app_version`,
     `bundleID`), the rest is a JSON body with `exception`, `termination`, `faultingThread`,
     `threads[].frames[]` (`imageIndex`, `symbol`, `symbolLocation`) and `usedImages[]`

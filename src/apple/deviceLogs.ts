@@ -18,6 +18,9 @@ const CONSOLE_NOISE: readonly RegExp[] = [
   /^objc\[\d+\]: Class .+ is implemented in both /,
 ];
 
+/** `2026-12-22 00:40:29.037005+0300 MyApp[34630:10255873] ` before each Logger or NSLog message. */
+const LOG_PREFIX = /^\d{4}-\d{2}-\d{2} (\d{2}:\d{2}:\d{2}\.\d{3})\d*(?:[+-]\d{4})? [^[]{1,64}\[\d+:\d+\] /;
+
 export interface TrimmedLines {
   readonly lines: readonly string[];
   /** Lines dropped from the start to stay within the limit. */
@@ -25,13 +28,13 @@ export interface TrimmedLines {
 }
 
 /**
- * Drops devicectl and runtime noise and blank lines, clips long lines, then keeps the newest
+ * Drops devicectl and runtime noise and blank lines, shortens log prefixes, clips long lines, then keeps the newest
  * lines that fit in both `maxLines` and the size budget.
  */
 export function filterConsoleLines(lines: readonly string[], maxLines: number): TrimmedLines {
   // The console is a pseudo-terminal, so app lines arrive with a trailing carriage return.
   const useful = lines
-    .map((line) => line.replace(/\r$/, ""))
+    .map((line) => line.replace(/\r$/, "").replace(LOG_PREFIX, "$1 "))
     .filter((line) => line.trim() !== "" && !CONSOLE_NOISE.some((noise) => noise.test(line)))
     .map((line) => clipLine(line, MAX_LINE_CHARS));
   const newest = maxLines >= 1 ? useful.slice(-Math.floor(maxLines)) : [];

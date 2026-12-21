@@ -134,6 +134,23 @@ describe("deploy_and_verify", () => {
     assert.ok(progress.some((m) => /2 jobs ahead/.test(m)));
   });
 
+  test("launches with the given arguments, environment and deep link", async () => {
+    const launches: unknown[] = [];
+    const devices = fakeDevices([], {
+      launchApp: async (_udid, _bundleId, options) => {
+        launches.push(options?.launch);
+        return 4242;
+      },
+    });
+
+    await deployAndVerify(context([], { devices }))(
+      { ...DEPLOY, launchArguments: ["-AppleLanguages", "(tr)"], environment: { API: "staging" }, openUrl: "sample://item/42" },
+      request(),
+    );
+
+    assert.deepEqual(launches, [{ arguments: ["-AppleLanguages", "(tr)"], environment: { API: "staging" }, openUrl: "sample://item/42" }]);
+  });
+
   test("reports a crash right after launch with this run's crash report instead of a screenshot", async () => {
     const events: string[] = [];
     const devices = fakeDevices(events, {
@@ -363,7 +380,7 @@ describe("deploy_and_verify", () => {
 });
 
 describe("get_device_logs", () => {
-  const LOGS = { bundleId: "dev.iphonerelay.SampleApp", source: "console" as const, seconds: 5, lines: 50 };
+  const LOGS = { bundleId: "dev.iphonerelay.SampleApp", source: "console" as const, seconds: 5, lines: 50, includeLogger: true };
 
   test("relaunches the app with its console and says so", async () => {
     const events: string[] = [];
@@ -378,6 +395,27 @@ describe("get_device_logs", () => {
     assert.match(text, /ready\ntapped/);
     assert.match(text, /7 earlier lines omitted/);
     assert.deepEqual(events, ["acquire dev.iphonerelay.SampleApp", "release"]);
+  });
+
+  test("passes launch options on and explains an empty console", async () => {
+    const seen: object[] = [];
+    const devices = fakeDevices([], {
+      captureConsole: async (_udid, _bundleId, options) => {
+        seen.push({ includeLogger: options.includeLogger, launch: options.launch });
+        return { lines: [], omitted: 0, appExited: false };
+      },
+    });
+    const logs = getDeviceLogs(context([], { devices }));
+
+    const withLogger = await logs({ ...LOGS, launchArguments: ["-Flag"], environment: { A: "1" }, openUrl: "sample://a" }, request());
+    const without = await logs({ ...LOGS, includeLogger: false }, request());
+
+    assert.deepEqual(seen, [
+      { includeLogger: true, launch: { arguments: ["-Flag"], environment: { A: "1" }, openUrl: "sample://a" } },
+      { includeLogger: false, launch: {} },
+    ]);
+    assert.match(textOf(withLogger), /OS_ACTIVITY_MODE=debug/);
+    assert.match(textOf(without), /set includeLogger to true/);
   });
 
   test("adds the crash report summary when the app dies during capture", async () => {

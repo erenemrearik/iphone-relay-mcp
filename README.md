@@ -176,8 +176,8 @@ iOS writes the report about a second after the app dies, so both `deploy_and_ver
 `get_device_logs` note which reports existed before the launch and wait for the new one. The
 agent reads why its own build crashed, not an older crash.
 
-**Small enough to leave on.** Four tools in device mode. Their definitions are 3,879 bytes of
-`tools/list` JSON, about 1,000 tokens in every session. See [context cost](#context-cost).
+**Small enough to leave on.** Four tools in device mode. Their definitions are 5,156 bytes of
+`tools/list` JSON, about 1,300 tokens in every session. See [context cost](#context-cost).
 
 **A log trimmer built for tokens.** A failed build is reduced to the error lines, the source
 lines around them and a hint. On real Xcode 27.2 failures, a compile error log goes from
@@ -208,19 +208,27 @@ SDK's server package and `zod`: an install pulls in 4 packages.
 | Tool | Inputs | Example prompt |
 | :--- | :--- | :--- |
 | `list_devices` | none | "Which iPhones can you deploy to?" |
-| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true) | "Build MyApp on my iPhone and show me the home screen." |
-| `get_device_logs` | `bundleId`, `deviceId?`, `source` (console), `seconds` (5), `lines` (50), `processName?` | "The app crashed on launch. What does the log say?" |
+| `deploy_and_verify` | `projectPath`, `scheme`, `bundleId?`, `deviceId?`, `waitSeconds` (3), `takeScreenshot` (true), launch options | "Build MyApp on my iPhone and show me the home screen." |
+| `get_device_logs` | `bundleId`, `deviceId?`, `source` (console), `seconds` (5), `lines` (50), `processName?`, `includeLogger` (true), launch options | "The app crashed on launch. What does the log say?" |
 | `queue_status` | none | "Is another agent using the iPhone right now?" |
 
 `bundleId` is optional for `deploy_and_verify`: it is read from the build settings when you
 leave it out.
 
 `get_device_logs` has two sources. `console` (the default) relaunches the app with its console
-attached for a few seconds, which captures `print` output and Swift fatal errors; if the app
+attached for a few seconds, which captures `print`, `Logger`, `os_log` and `NSLog` output and Swift fatal errors; if the app
 dies during that time, the crash report from that run is added. `crash` returns only the
 newest crash report (exception, reason and the crashed thread's top frames) and doesn't
-relaunch anything. `os_log` and `Logger` messages don't go to the console stream, so they
-don't show up there.
+relaunch anything.
+
+`Logger` messages appear the way they do in Xcode's console: values marked private are shown in
+clear text, and debug-level messages need `environment: {"OS_ACTIVITY_MODE": "debug"}`. Set
+`includeLogger` to `false` when system frameworks log too much.
+
+Both tools that launch the app take the same optional launch options: `launchArguments`,
+`environment` and `openUrl`, a deep link that the app opens at launch. An agent can go straight
+to the screen it changed ("open myapp://item/42 and show me the result") or start the app in
+another language with `["-AppleLanguages", "(tr)"]`.
 
 ## Taps and swipes
 
@@ -250,7 +258,7 @@ are used or not. Measured as the size of the `tools/list` JSON on the same Mac (
 
 | Server | Tools | `tools/list` size | Roughly |
 | :--- | ---: | ---: | ---: |
-| iphone-relay-mcp (device mode) | 4 | 3,879 bytes | ~1,000 tokens |
+| iphone-relay-mcp (device mode) | 4 | 5,156 bytes | ~1,300 tokens |
 | Xcode 27.2 MCP (`xcrun mcpbridge`) | 54 | 146,425 bytes | ~37,000 tokens |
 
 Tokens are estimated at four bytes per token. To measure another server, list its tools with
