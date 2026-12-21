@@ -190,6 +190,26 @@ describe("XcodeBuild", () => {
     );
   });
 
+  test("does not look for the app outside the derived data folder", async () => {
+    const outside = join(dir, "outside-iphoneos", "Stray.app");
+    await mkdir(outside, { recursive: true });
+    const builder = new XcodeBuild({ run: async () => result({ stdout: "[]" }) });
+    // From <dir>/<project>/Build/Products, three levels up is <dir>.
+    const products = join(derivedDataPath(SAMPLE_PROJECT, dir), "Build", "Products");
+    await mkdir(products, { recursive: true });
+
+    await assert.rejects(
+      builder.build({
+        projectPath: SAMPLE_PROJECT,
+        scheme: "SampleApp",
+        udid: UDID,
+        configuration: "../../../outside",
+        derivedDataRoot: dir,
+      }),
+      (e: unknown) => isRelayError(e, "invalid_input"),
+    );
+  });
+
   test("rejects a scheme that looks like an option", async () => {
     const builder = new XcodeBuild({ run: async () => assert.fail("must not run") });
 

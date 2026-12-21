@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { errorCode, RelayError } from "../errors.ts";
 import type { LockEntry, LockState, QueueStatus } from "../types.ts";
+import { resolveInside } from "../utils/pathSafety.ts";
 import { FileMutex, ioError } from "./fileMutex.ts";
 import {
   EMPTY_STATE,
@@ -107,8 +108,8 @@ export class LockManager {
   readonly #held = new Map<string, LockHandle>();
 
   constructor(options: LockManagerOptions = {}) {
-    this.#dir = options.dir ?? defaultRelayHome();
-    this.#lockPath = join(this.#dir, LOCK_FILE);
+    this.#dir = resolve(options.dir ?? defaultRelayHome());
+    this.#lockPath = resolveInside(this.#dir, LOCK_FILE);
     this.#staleMs = options.staleMs ?? DEFAULT_STALE_MS;
     this.#pollMs = options.pollMs ?? DEFAULT_POLL_MS;
     this.#heartbeatMs = options.heartbeatMs ?? Math.floor(this.#staleMs / 6);
