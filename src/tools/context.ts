@@ -1,5 +1,6 @@
 import { Devicectl } from "../apple/devicectl.ts";
 import { XcodeBuild } from "../apple/xcodebuild.ts";
+import { XcodeTest } from "../apple/xcodeTest.ts";
 import type { LockManager } from "../queue/lockManager.ts";
 import type { ImagePayload } from "../types.ts";
 import { shrinkToJpeg } from "../utils/imageShrink.ts";
@@ -10,12 +11,14 @@ export type DeviceApi = Pick<
   "listDevices" | "resolveDevice" | "installApp" | "launchApp" | "isProcessRunning" | "screenshot" | "captureConsole" | "crashReportPaths" | "latestCrashReport"
 >;
 export type BuildApi = Pick<XcodeBuild, "build">;
+export type TestApi = Pick<XcodeTest, "test">;
 export type LockApi = Pick<LockManager, "acquire" | "status">;
 
 /** Everything a tool handler needs from the outside world; tests pass fakes. */
 export interface ToolContext {
   readonly devices: DeviceApi;
   readonly builder: BuildApi;
+  readonly tester: TestApi;
   readonly lock: LockApi;
   readonly shrink: (pngPath: string) => Promise<ImagePayload>;
   readonly sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
@@ -33,6 +36,7 @@ export function createContext(lock: LockApi, options: { readonly includeSimulato
   return {
     devices: new Devicectl(options.includeSimulators === true ? { includeSimulators: true } : {}),
     builder: new XcodeBuild(),
+    tester: new XcodeTest(),
     lock,
     shrink: (pngPath) => shrinkToJpeg(pngPath),
     sleep,

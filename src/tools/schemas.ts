@@ -16,6 +16,18 @@ export const bundleIdSchema = z
 /** Control characters would end up in lock.json and in other agents' queue_status output. */
 export const NO_CONTROL_CHARACTERS = /^[^\x00-\x1f\x7f]*$/;
 
+export const projectPathSchema = z
+  .string()
+  .max(1024)
+  .regex(/^\/[^\x00-\x1f\x7f]*\.(?:xcodeproj|xcworkspace)\/?$/, "Expected an absolute path ending in .xcodeproj or .xcworkspace.")
+  .describe("Absolute path to the .xcodeproj or .xcworkspace.");
+
+/** 120 is the device queue's label limit; the scheme is shown to other agents in queue_status. */
+export const schemeSchema = z
+  .string()
+  .trim()
+  .regex(/^[^-\s\x00-\x1f\x7f][^\x00-\x1f\x7f]{0,119}$/, "Expected a scheme name of 1 to 120 characters that does not start with \"-\".");
+
 export const deviceIdSchema = z
   .string()
   .min(1)

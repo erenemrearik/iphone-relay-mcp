@@ -87,6 +87,7 @@ function context(events: string[], parts: Partial<ToolContext> = {}): ToolContex
   return {
     devices: fakeDevices(events),
     builder: okBuild,
+    tester: { test: async () => Promise.reject(new Error("not used in these tests")) },
     lock: fakeLock(events),
     shrink: async () => ({ base64: "anBn", mimeType: "image/jpeg", width: 512, height: 1113, bytes: 3 }),
     sleep: async (ms) => {

@@ -11,7 +11,7 @@ import type { RequestContext, ToolContext } from "./context.ts";
 import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice, type HeldDevice } from "./deviceLock.ts";
 import { errorText, guard, seconds, textResult, type ToolResult } from "./result.ts";
-import { bundleIdSchema, deviceIdSchema, launchInputShape, launchOptions } from "./schemas.ts";
+import { bundleIdSchema, deviceIdSchema, launchInputShape, launchOptions, projectPathSchema, schemeSchema } from "./schemas.ts";
 
 export const DEPLOY_DESCRIPTION =
   "Build an Xcode scheme, install it on a connected iPhone, launch it and return a screenshot, " +
@@ -20,17 +20,8 @@ export const DEPLOY_DESCRIPTION =
   "When the build fails it returns only the compiler errors.";
 
 export const deployInputShape = {
-  projectPath: z
-    .string()
-    .max(1024)
-    .regex(/^\/[^\x00-\x1f\x7f]*\.(?:xcodeproj|xcworkspace)\/?$/, "Expected an absolute path ending in .xcodeproj or .xcworkspace.")
-    .describe("Absolute path to the .xcodeproj or .xcworkspace."),
-  // 120 is the device queue's label limit; the scheme is shown to other agents in queue_status.
-  scheme: z
-    .string()
-    .trim()
-    .regex(/^[^-\s\x00-\x1f\x7f][^\x00-\x1f\x7f]{0,119}$/, "Expected a scheme name of 1 to 120 characters that does not start with \"-\".")
-    .describe("Xcode scheme that builds the iOS app."),
+  projectPath: projectPathSchema,
+  scheme: schemeSchema.describe("Xcode scheme that builds the iOS app."),
   bundleId: bundleIdSchema.optional().describe("App bundle identifier. Default: read from the build settings."),
   deviceId: deviceIdSchema,
   waitSeconds: z

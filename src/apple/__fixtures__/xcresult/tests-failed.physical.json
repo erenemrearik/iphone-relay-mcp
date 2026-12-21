@@ -1,0 +1,115 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "00008150-000A11112222801E",
+      "deviceName" : "Test iPhone",
+      "modelName" : "iPhone 17 Pro",
+      "osBuildNumber" : "24B156",
+      "osVersion" : "27.2.1",
+      "platform" : "iOS"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "duration" : "0,000046s",
+              "durationInSeconds" : 4.601478576660156e-05,
+              "name" : "adds()",
+              "nodeIdentifier" : "adds()",
+              "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/adds()",
+              "nodeType" : "Test Case",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "name" : "Expectation failed: total == 42\ntotal → 41: total should be 42",
+                  "nodeType" : "Failure Message",
+                  "sourceLocation" : {
+                    "filePath" : "/Users/dev/SampleApp/SampleAppTests/SampleAppTests.swift",
+                    "lineNumber" : 5
+                  }
+                }
+              ],
+              "duration" : "0,00029s",
+              "durationInSeconds" : 0.00028705596923828125,
+              "name" : "failsOnPurpose()",
+              "nodeIdentifier" : "failsOnPurpose()",
+              "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/failsOnPurpose()",
+              "nodeType" : "Test Case",
+              "result" : "Failed"
+            },
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "XCTAssertEqual failed: (\"a\") is not equal to (\"b\") - letters differ",
+                      "nodeType" : "Failure Message",
+                      "sourceLocation" : {
+                        "filePath" : "/Users/dev/SampleApp/SampleAppTests/SampleAppTests.swift",
+                        "lineNumber" : 9
+                      }
+                    }
+                  ],
+                  "duration" : "0,019s",
+                  "durationInSeconds" : 0.01934194564819336,
+                  "name" : "testFails()",
+                  "nodeIdentifier" : "LegacyTests/testFails()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/LegacyTests/testFails",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "duration" : "0,00031s",
+                  "durationInSeconds" : 0.0003050565719604492,
+                  "name" : "testPasses()",
+                  "nodeIdentifier" : "LegacyTests/testPasses()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/LegacyTests/testPasses",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "Test skipped - not here",
+                      "nodeType" : "Skip Message"
+                    }
+                  ],
+                  "duration" : "0,00062s",
+                  "durationInSeconds" : 0.0006229877471923828,
+                  "name" : "testSkips()",
+                  "nodeIdentifier" : "LegacyTests/testSkips()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/LegacyTests/testSkips",
+                  "nodeType" : "Test Case",
+                  "result" : "Skipped"
+                }
+              ],
+              "name" : "LegacyTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests/LegacyTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "SampleAppTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/SampleApp/SampleAppTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "SampleApp",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

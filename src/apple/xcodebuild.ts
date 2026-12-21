@@ -12,7 +12,7 @@ import { BuildLogTrimmer, type TrimmedLog } from "./logTrimmer.ts";
 const BUILD_TIMEOUT_MS = 30 * 60_000;
 const SETTINGS_TIMEOUT_MS = 2 * 60_000;
 /** Build output is consumed line by line; only a small tail is kept in memory. */
-const BUILD_OUTPUT_CHARS = 64 * 1024;
+export const BUILD_OUTPUT_CHARS = 64 * 1024;
 /** `-showBuildSettings -json` for a large workspace can run to several megabytes. */
 const SETTINGS_OUTPUT_CHARS = 64 * 1024 * 1024;
 const NAME_PATTERN = /^[^-\0][^\0]{0,199}$/;
@@ -180,13 +180,13 @@ export class XcodeBuild {
   }
 }
 
-function assertName(field: string, value: string): void {
+export function assertName(field: string, value: string): void {
   if (!NAME_PATTERN.test(value)) {
     throw new RelayError("invalid_input", `${field} must be 1 to 200 characters and must not start with "-".`);
   }
 }
 
-function cancelled(signal: AbortSignal | undefined): RelayError {
+export function cancelled(signal: AbortSignal | undefined): RelayError {
   return cancellationError(signal, new RelayError("build_failed", "The build was cancelled."));
 }
 
