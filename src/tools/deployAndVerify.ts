@@ -11,7 +11,7 @@ import type { RequestContext, ToolContext } from "./context.ts";
 import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice, type HeldDevice } from "./deviceLock.ts";
 import { errorText, guard, seconds, textResult, type ToolResult } from "./result.ts";
-import { bundleIdSchema, deviceIdSchema } from "./schemas.ts";
+import { bundleIdSchema, deviceIdSchema, launchInputShape, launchOptions } from "./schemas.ts";
 
 export const DEPLOY_DESCRIPTION =
   "Build an Xcode scheme, install it on a connected iPhone, launch it and return a screenshot, " +
@@ -40,6 +40,7 @@ export const deployInputShape = {
     .default(3)
     .describe("Seconds to wait after launch before the screenshot (default 3, max 30)."),
   takeScreenshot: z.boolean().default(true).describe("Return a 512 px wide JPEG of the screen (default true)."),
+  ...launchInputShape,
 };
 
 export type DeployInput = z.infer<z.ZodObject<typeof deployInputShape>>;
@@ -83,7 +84,7 @@ async function deploy(
   // Reports from earlier runs must not be shown as this launch's crash.
   const processName = build.app.executableName ?? bundleId.split(".").at(-1) ?? bundleId;
   const before = await crashReportsBefore(context, device, processName, signal);
-  const launch = await timed(() => context.devices.launchApp(device.udid, bundleId, { signal }));
+  const launch = await timed(() => context.devices.launchApp(device.udid, bundleId, { signal, launch: launchOptions(input) }));
   if (input.waitSeconds > 0) await context.sleep(input.waitSeconds * 1000, signal);
 
   const timings = { buildMs: build.durationMs, installMs: install.ms, launchMs: launch.ms };

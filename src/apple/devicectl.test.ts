@@ -273,6 +273,20 @@ describe("Devicectl client", () => {
     assert.equal(calls[0]?.args.at(-4), "dev.iphonerelay.SampleApp", "bundle id comes right before the output flags");
   });
 
+  test("passes launch arguments, environment and a deep link to the app", async () => {
+    const calls: Call[] = [];
+    const client = new Devicectl({ run: fakeDevicectl({ "process launch": json("devicectl/process-launch.json") }, calls) });
+
+    await client.launchApp("00008110-000A11112222801E", "dev.iphonerelay.SampleApp", {
+      launch: { arguments: ["-Flag"], environment: { A: "1" }, openUrl: "sample://a" },
+    });
+
+    const args = calls[0]?.args.join(" ") ?? "";
+    assert.match(args, /--environment-variables \{"A":"1"\} --payload-url sample:\/\/a dev\.iphonerelay\.SampleApp/);
+    // Everything after "--" belongs to the app, so devicectl's own output flags must come first.
+    assert.match(args, /--quiet .*--json-output \S+ .*-- -Flag$/);
+  });
+
   test("tells whether a launched app is still running on a real iPhone", async () => {
     const calls: Call[] = [];
     const running = new Devicectl({ run: fakeDevicectl({ "info processes": json("devicectl/processes-running.physical.json") }, calls) });
@@ -367,6 +381,37 @@ describe("Devicectl client", () => {
       "App terminated due to signal 5.",
       "Swift/ContiguousArrayBuffer.swift:692: Fatal error: Index out of range",
     ]);
+  });
+
+  test("shortens the prefix of Logger and NSLog lines", () => {
+    const { lines } = filterConsoleLines(
+      [
+        "2026-12-22 00:40:29.037005+0300 SampleApp[34630:10255873] [probe] LOGGER info\r",
+        "2026-12-22 00:40:35.048 SampleApp[34631:10255931] NSLOG line\r",
+        "2026-12-22 a line the app printed itself",
+      ],
+      10,
+    );
+
+    assert.deepEqual(lines, ["00:40:29.037 [probe] LOGGER info", "00:40:35.048 NSLOG line", "2026-12-22 a line the app printed itself"]);
+  });
+
+  test("asks iOS to mirror Logger messages unless told not to", async () => {
+    const seen: string[] = [];
+    const client = new Devicectl({
+      run: async (_command, args) => {
+        seen.push(args.join(" "));
+        return result();
+      },
+    });
+    const base = { seconds: 1, maxLines: 5, launch: { environment: { A: "1" }, arguments: ["-x"] } };
+    const capture = (options: object) => client.captureConsole("00008110-000A11112222801E", "dev.iphonerelay.SampleApp", { ...base, ...options });
+
+    await capture({});
+    await capture({ includeLogger: false });
+
+    assert.match(seen[0] ?? "", /--console --environment-variables \{"OS_ACTIVITY_DT_MODE":"enable","A":"1"\} dev\.iphonerelay\.SampleApp -- -x$/);
+    assert.match(seen[1] ?? "", /--environment-variables \{"A":"1"\} /);
   });
 
   test("turns a console launch failure into an actionable error", async () => {

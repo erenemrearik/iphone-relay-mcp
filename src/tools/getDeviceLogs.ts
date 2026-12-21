@@ -5,7 +5,7 @@ import type { RequestContext, ToolContext } from "./context.ts";
 import { crashReportsBefore, newCrashSection } from "./crashReport.ts";
 import { withDevice } from "./deviceLock.ts";
 import { guard, plural, textResult, type ToolResult } from "./result.ts";
-import { bundleIdSchema, deviceIdSchema } from "./schemas.ts";
+import { bundleIdSchema, deviceIdSchema, launchInputShape, launchOptions } from "./schemas.ts";
 
 export const LOGS_DESCRIPTION =
   "Read an app's recent output on the iPhone: relaunch it with its console attached for a few seconds, " +
@@ -19,7 +19,7 @@ export const logsInputShape = {
     .enum(["console", "crash"])
     .default("console")
     .describe(
-      'console: relaunch the app and capture print() output and fatal errors (default). crash: newest crash report only, no relaunch.',
+      'console: relaunch the app and capture print(), Logger and fatal error output (default). crash: newest crash report only, no relaunch.',
     ),
   seconds: z.number().min(1).max(60).default(5).describe("Console capture length in seconds (default 5, max 60)."),
   lines: z.number().int().min(1).max(500).default(50).describe("Maximum console lines returned (default 50, max 500)."),
@@ -28,12 +28,19 @@ export const logsInputShape = {
     .regex(/^[^-/\0][^/\0]{0,254}$/)
     .optional()
     .describe("Executable name used to find crash reports. Default: the last part of bundleId."),
+  includeLogger: z
+    .boolean()
+    .default(true)
+    .describe("Include Logger and os_log messages (default true). false keeps only print() and fatal errors."),
+  ...launchInputShape,
 };
 
 export type LogsInput = z.infer<z.ZodObject<typeof logsInputShape>>;
 
-const EMPTY_CONSOLE =
-  "(no output. print() and fatal errors appear here; os_log and Logger messages do not.)";
+const emptyConsole = (includeLogger: boolean): string =>
+  includeLogger
+    ? "(no output from print(), Logger or os_log. Debug-level messages also need environment OS_ACTIVITY_MODE=debug.)"
+    : "(no output from print(). Logger and os_log messages were left out; set includeLogger to true to see them.)";
 
 export function getDeviceLogs(context: ToolContext) {
   return (input: LogsInput, request: RequestContext): Promise<ToolResult> =>
@@ -62,12 +69,14 @@ async function consoleSection(
   const capture = await context.devices.captureConsole(device.udid, input.bundleId, {
     seconds: input.seconds,
     maxLines: input.lines,
+    includeLogger: input.includeLogger,
+    launch: launchOptions(input),
     signal,
   });
   const lines = [
     `Console of ${input.bundleId} on "${device.name}" for ${String(input.seconds)}s (the app was relaunched):`,
     ...(capture.omitted > 0 ? [`... ${plural(capture.omitted, "earlier line")} omitted`] : []),
-    ...(capture.lines.length > 0 ? capture.lines : [EMPTY_CONSOLE]),
+    ...(capture.lines.length > 0 ? capture.lines : [emptyConsole(input.includeLogger)]),
   ];
   if (!capture.appExited) return lines.join("\n");
   const crash = await newCrashSection(context, device, processName, before, signal);

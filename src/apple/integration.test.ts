@@ -75,7 +75,7 @@ describe("simulator pipeline", { skip: !ENABLED && "set IPHONE_RELAY_INTEGRATION
       request,
     );
     const logs = await getDeviceLogs(tools)(
-      { bundleId: "dev.iphonerelay.SampleApp", deviceId: udid, source: "console", seconds: 2, lines: 20 },
+      { bundleId: "dev.iphonerelay.SampleApp", deviceId: udid, source: "console", seconds: 2, includeLogger: true, lines: 20 },
       request,
     );
 
