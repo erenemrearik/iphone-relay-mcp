@@ -3,6 +3,8 @@
 <img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/logo.png" width="96" height="96" alt="">
 
 # iPhone Relay MCP
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa/badge.svg)](https://www.tensorblock.co/mcp/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa)
+
 
 **Build, install and debug iOS apps on a real iPhone with Claude Code, Cursor or Codex.**
 
