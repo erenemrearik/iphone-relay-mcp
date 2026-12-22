@@ -49,9 +49,23 @@ jobs:
 
       # 20 is the oldest supported runtime. Tests run on .ts files directly, which needs
       # 22.18+, so Node 20 only starts the built server.
+      # The runner image does not include it, and the download sometimes fails because the
+      # runner cannot resolve nodejs.org for a moment. Try once more before failing.
       - name: Use Node 20
+        id: node20
+        continue-on-error: true
         uses: actions/setup-node@v5
         with:
           node-version: 20
+      - name: Wait before the second download
+        if: steps.node20.outcome == 'failure'
+        run: sleep 30
+      - name: Use Node 20, second attempt
+        if: steps.node20.outcome == 'failure'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Check that Node 20 is active
+        run: node -e 'if (!process.version.startsWith("v20.")) throw new Error(process.version)'
       - name: Start the server over stdio on Node 20
         run: npm run smoke
