@@ -3,8 +3,6 @@
 <img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/logo.png" width="96" height="96" alt="">
 
 # iPhone Relay MCP
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa/badge.svg)](https://www.tensorblock.co/mcp/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa)
-
 
 **Build, install and debug iOS apps on a real iPhone with Claude Code, Cursor or Codex.**
 
@@ -18,6 +16,7 @@ Multiple agents share one phone through a queue. No simulator required.
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Native dependencies: 0](https://img.shields.io/badge/native%20deps-0-brightgreen)](#why-iphone-relay-mcp)
 [![iPhone Relay on Glama](https://glama.ai/mcp/servers/erenemrearik/iphone-relay-mcp/badges/score.svg)](https://glama.ai/mcp/servers/erenemrearik/iphone-relay-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa/badge.svg)](https://www.tensorblock.co/mcp/servers/github-erenemrearik-iphone-relay-mcp-99d1d6aa)
 
 <img src="https://raw.githubusercontent.com/erenemrearik/iphone-relay-mcp/main/docs/demo.gif" width="720" alt="Two agents share one iPhone. The first deploy crashes and deploy_and_verify returns the crash report pointing at ContentView.todaysPick. After the fix, the second deploy returns a screenshot of the app.">
 
