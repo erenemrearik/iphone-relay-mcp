@@ -121,6 +121,25 @@ after 4,096 characters, shows up to 10 distinct diagnostics by default (1–20) 
 the summary at about 16,000 characters. Redact credentials, private paths and source
 before sharing logs. A hosted client or sandbox receives all submitted text.
 
+### Goose CLI
+
+With a model provider configured in Goose and Node.js 20+ with npm on your PATH,
+try a sample Swift error without cloning the repository or installing Xcode.
+
+```bash
+goose run --no-profile \
+  --with-extension "npx -y iphone-relay-mcp@0.5.0 --logs-only" \
+  -t "Use analyze_xcode_log on this build output: /tmp/Demo.swift:17:9: error: cannot find 'missingValue' in scope"
+```
+
+Look for one compile error at `/tmp/Demo.swift:17:9`. The `--logs-only` flag
+limits this server to log analysis. This command was tested on Linux under WSL
+with Goose CLI 1.64.0 and Node.js 22.22.0.
+
+**WSL tip** · If Goose times out during startup, run `which node npm npx`.
+Use a Linux Node.js installation on the WSL filesystem. In our tests, moving
+Node.js and npm off `/mnt/c` fixed the handshake even with the project still there.
+
 ## Prerequisites
 
 - A Mac with Xcode 15 or later and its command line tools. Screenshots use
